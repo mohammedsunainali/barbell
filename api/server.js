@@ -64,17 +64,45 @@ if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(
 const SECRET = fs.readFileSync(secretFile, 'utf8').trim();
 
 const dbFile = path.join(DATA, 'db.json');
-let db = { users: [], creds: [], subs: [], invites: [] };
-try { db = JSON.parse(fs.readFileSync(dbFile, 'utf8')); } catch {}
-db.subs = db.subs || [];
-db.invites = db.invites || [];
+/* Only a db.json that is not there means a fresh instance. One that is there but cannot be read
+ * — cut short by a power loss, a bad hand edit, wrong ownership — used to count as empty too, and
+ * the next sign-up or push subscription then saved that emptiness over every account. Refusing to
+ * start leaves the file as it is, so it can still be repaired or restored from a backup. */
+function loadDb() {
+  const lists = ['users', 'creds', 'subs', 'invites'];
+  let raw;
+  try { raw = fs.readFileSync(dbFile, 'utf8'); }
+  catch (e) {
+    if (e.code === 'ENOENT') return Object.fromEntries(lists.map(k => [k, []]));
+    throw e;
+  }
+  const d = JSON.parse(raw);
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('not a JSON object');
+  for (const k of lists) {
+    d[k] = d[k] ?? [];
+    if (!Array.isArray(d[k])) throw new Error(`"${k}" is not a list`);
+  }
+  return d;
+}
+let db;
+try { db = loadDb(); }
+catch (e) {
+  // Not e.message for a parse error: V8 quotes the text it choked on, and this file holds
+  // passkey and push credentials that have no business in a container log.
+  const why = e instanceof SyntaxError ? 'not valid JSON' : e.message;
+  console.error(`Cannot read the account database ${dbFile}: ${why}.\n`
+    + 'Not starting, so that nothing overwrites it. Restore db.json from a backup or repair it, then start again. '
+    + 'See "Troubleshooting" in docs/SELF_HOSTING.md.');
+  process.exit(1);
+}
 const isAdmin = user => !!user && (user.admin === true || ADMIN_UIDS.includes(user.id));
 // 0600: db.json holds passkey credential material. It used to be covered by a blanket 0700 on
 // the whole directory; now that the directory stays traversable, the file carries its own mode.
 function saveDb() { atomicWrite(dbFile, JSON.stringify(db, null, 2), 0o600); }
 function atomicWrite(file, content, mode) {
   const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, content, mode ? { mode } : undefined);
+  // fsync before the rename: without it a power loss can leave the new name on an empty file.
+  fs.writeFileSync(tmp, content, { flush: true, ...(mode ? { mode } : {}) });
   fs.renameSync(tmp, file);
 }
 const stateFile = uid => path.join(DATA, 'state-' + uid.replace(/[^a-zA-Z0-9_-]/g, '') + '.json');
