@@ -16,7 +16,7 @@ function ExerciseArt({ ex, id, small }) {
   const body = useStore(s => s.S.body)
   const load = musclesOf(ex)
   if (!Object.keys(load).length) return null
-  return <div className={'exart' + (small ? ' small' : '')} id={id} role="img" aria-label={t('Muscles worked') + ': ' + Object.keys(load).map(m => t(MUSCLE_NAME[m] || m)).join(', ')}>
+  return <div className={'exart' + (small ? ' small' : '')} id={id} role="img" aria-label={'Muscles worked: ' + Object.keys(load).map(m => t(MUSCLE_NAME[m] || m)).join(', ')}>
     <BodyMap load={load} body={body} />
   </div>
 }
