@@ -129,23 +129,23 @@ describe('Settings — reset everything', () => {
   })
 
   // A paired phone running the Coach with its own key has Coach data in both homes.
-  it('paired phone with its own key: clears the Coach on the server and on the device', () => {
+  it('paired phone with its own key: clears the Coach on the server and on the device', async () => {
     mocks.user = { uid: 'u1', name: 'Ana' }
     mocks.coachLocal = { mode: 'byok', provider: 'anthropic' }
     mount()
     const dialog = openDialog()
-    act(() => { dialog.onConfirm() })
+    await act(async () => { dialog.onConfirm(); await vi.dynamicImportSettled() })
     expect(serverForgetCalls()).toHaveLength(1)
     expect(mocks.forgetCoach).toHaveBeenCalledTimes(1)
     expect(mocks.replaceState).toHaveBeenCalledTimes(1)
     expect(mocks.toast).toHaveBeenCalledWith('All data reset')
   })
 
-  it('own key, no server: clears the device Coach without touching the server', () => {
+  it('own key, no server: clears the device Coach without touching the server', async () => {
     mocks.coachLocal = { mode: 'byok', provider: 'anthropic' }
     mount()
     const dialog = openDialog()
-    act(() => { dialog.onConfirm() })
+    await act(async () => { dialog.onConfirm(); await vi.dynamicImportSettled() })
     expect(serverForgetCalls()).toHaveLength(0)
     expect(mocks.forgetCoach).toHaveBeenCalledTimes(1)
     expect(mocks.replaceState).toHaveBeenCalledTimes(1)

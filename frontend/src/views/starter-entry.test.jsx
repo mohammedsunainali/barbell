@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Plan retains the explicit starter-plan chooser. Home now sends a new user into the real Plan
-// surface and must never create a routine as a side effect of finishing onboarding.
+// Without a routine, Home leads to the plan builder (or to Plan, by hand) and Plan keeps the starter
+// chooser. Neither may create a routine as a side effect of being opened.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
@@ -13,7 +13,7 @@ const navigate = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
+  calendarSheet: vi.fn(), menuSheet: vi.fn(), exerciseDetailSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
   dayAssignSheet: vi.fn(), planToolsSheet: vi.fn(),
 }))
 
@@ -35,20 +35,21 @@ afterEach(() => {
 const starterButton = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Load starter plan')
 
 describe('Home empty state', () => {
-  it('opens the existing Plan flow without creating a starter routine', () => {
+  const button = text => [...host.querySelectorAll('button')].find(b => b.textContent.startsWith(text))
+  it('leads to the plan builder, or to Plan by hand, and creates nothing', () => {
     act(() => root.render(<Home />))
-    const button = [...host.querySelectorAll('button')].find(b => b.textContent === 'Plan your workout')
-    expect(button).toBeTruthy()
-    act(() => { button.click() })
-    expect(navigate).toHaveBeenCalledWith('/plan')
+    act(() => button('Build my plan').click())
+    expect(navigate).toHaveBeenLastCalledWith('/plan/new')
+    act(() => button('Plan your workout').click())
+    expect(navigate).toHaveBeenLastCalledWith('/plan')
     expect(starterPlanSheet).not.toHaveBeenCalled()
     expect(useStore.getState().S.routines).toEqual([])
   })
-
-  it('drops the prompt once the user has routines', () => {
-    useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [] }] } }))
+  it('asks for days, not a new plan, once there are routines', () => {
+    useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [{ id: '0025' }] }] } }))
     act(() => root.render(<Home />))
-    expect([...host.querySelectorAll('button')].some(b => b.textContent === 'Plan your workout')).toBe(false)
+    expect(button('Build my plan')).toBeFalsy()
+    expect(host.textContent).toContain('No days planned')
   })
 })
 
