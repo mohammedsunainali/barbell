@@ -52,6 +52,19 @@ extension ButtonStyle where Self == SecondaryButtonStyle {
     static var secondary: SecondaryButtonStyle { .init() }
     static var secondaryCompact: SecondaryButtonStyle { .init(compact: true) }
 }
+/// A button that is only words or a symbol. The whole 44 points around it answer, not just the letters.
+struct QuietButtonStyle: ButtonStyle {
+    var fills = false
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.frame(minWidth: 44, minHeight: 44).frame(maxWidth: fills ? .infinity : nil).contentShape(.rect)
+            .opacity(configuration.isPressed || !enabled ? 0.5 : 1).animation(Motion.press, value: configuration.isPressed)
+    }
+}
+extension ButtonStyle where Self == QuietButtonStyle {
+    static var quiet: QuietButtonStyle { .init() }
+    static var quietWide: QuietButtonStyle { .init(fills: true) }
+}
 extension ButtonStyle where Self == PressableStyle { static var pressable: PressableStyle { .init() } }
 
 // MARK: Surfaces

@@ -37,7 +37,7 @@ struct PlanPreviewStep: View {
                     Button("Edit answers", action: edit)
                     if !rebuild { Button("Set up myself", action: manual).accessibilityIdentifier("manual") }
                 }
-                .font(TextStyle.callout.font).foregroundStyle(Palette.secondary).buttonStyle(.plain).frame(minHeight: 44).frame(maxWidth: .infinity)
+                .font(TextStyle.callout.font).foregroundStyle(Palette.secondary).buttonStyle(.quietWide)
             }
             .disabled(isSaving)
         }

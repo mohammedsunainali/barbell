@@ -89,7 +89,7 @@ struct WeighInSheet: View {
             Text("What do you weigh today?").style(.heading)
             WeightStepper(value: $weight, unit: store.state.unit)
             Button("Save and start") { store.logBodyWeight(weight); dismiss(); start(weight) }.buttonStyle(.primary).disabled(weight == nil)
-            Button("Skip") { dismiss(); start(nil) }.style(.callout, Palette.secondary).buttonStyle(.plain).frame(minHeight: 44)
+            Button("Skip") { dismiss(); start(nil) }.style(.callout, Palette.secondary).buttonStyle(.quietWide)
         }
         .padding(Space.xl).onAppear { weight = store.state.latestBodyWeight?.w }.presentationDragIndicator(.visible)
     }

@@ -129,7 +129,7 @@ struct NextWorkoutCard: View {
         case .none: Button("Build my plan") { store.tab = .plan }.buttonStyle(.primary)
         case .done: EmptyView()
         }
-        if home.kind != .active { Button { present(.extra) } label: { Label("Add extra workout", systemImage: "plus") }.style(.callout, Palette.secondary).buttonStyle(.plain).frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("extra-workout") }
+        if home.kind != .active { Button { present(.extra) } label: { Label("Add extra workout", systemImage: "plus") }.style(.callout, Palette.secondary).buttonStyle(.quietWide).accessibilityIdentifier("extra-workout") }
     }
     private var ids: [String] { home.routines.map(\.id) }
     private var weighed: Bool { store.state.bodyweight.contains { $0.d == today.iso } }
@@ -196,10 +196,10 @@ struct WeekStrip: View {
             HStack {
                 Text(offset == 0 ? "This week" : "\(start.noon.formatted(.dateTime.day().month())) – \(start.adding(6).noon.formatted(.dateTime.day().month()))").style(.heading).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Previous week", systemImage: "chevron.left") { offset -= 1 }.frame(width: 44, height: 44)
-                Button("Next week", systemImage: "chevron.right") { offset += 1 }.frame(width: 44, height: 44)
+                Button("Previous week", systemImage: "chevron.left") { offset -= 1 }
+                Button("Next week", systemImage: "chevron.right") { offset += 1 }
             }
-            .labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(Palette.secondary)
+            .labelStyle(.iconOnly).buttonStyle(.quiet).font(.body.weight(.semibold)).foregroundStyle(Palette.secondary)
             HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in
                     let day = start.adding(i)

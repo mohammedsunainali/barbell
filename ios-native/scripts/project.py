@@ -82,3 +82,11 @@ tests = "".join(f'<TestableReference skipped="NO" parallelizable="NO">{ref(n)}</
 <AnalyzeAction buildConfiguration="Debug"/><ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
 </Scheme>
 ''')
+
+# Enhanced Security builds the app for arm64e too. Packages only follow when the workspace says so; without this no archive can be made.
+settings = root / "Barbell.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings"
+settings.parent.mkdir(parents=True, exist_ok=True)
+settings.write_text('''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>iOSPackagesShouldBuildARM64e</key><true/></dict></plist>
+''')

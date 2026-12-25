@@ -52,6 +52,8 @@ struct RootView: View {
         .animation(Motion.calm(Motion.gentle, reduce), value: store.isLoaded)
         .animation(Motion.calm(Motion.gentle, reduce), value: isOnboarding)
         .page()
+        // Reduce Motion: whatever would spring or slide settles with a short fade instead.
+        .transaction { if reduce, $0.animation != nil { $0.animation = Motion.fade } }
         .modifier(StorageNotices())
     }
 }

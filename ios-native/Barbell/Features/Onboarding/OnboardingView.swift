@@ -90,11 +90,11 @@ private struct WelcomeView: View {
                 Button("Get started", action: start).buttonStyle(.primary).accessibilityIdentifier("get-started")
                 Text("No account needed.").style(.callout, Palette.secondary)
                 HStack(spacing: Space.xs) {
-                    Button("Terms") { legal = .terms }.frame(minHeight: 44)
+                    Button("Terms") { legal = .terms }
                     Text("·")
-                    Button("Privacy") { legal = .privacy }.frame(minHeight: 44)
+                    Button("Privacy") { legal = .privacy }
                 }
-                .font(TextStyle.callout.font).foregroundStyle(Palette.muted).buttonStyle(.plain)
+                .font(TextStyle.callout.font).foregroundStyle(Palette.muted).buttonStyle(.quiet)
             }
             .opacity(isShown ? 1 : 0)
         }
@@ -113,13 +113,13 @@ struct OnboardingHeader: View {
     var skip: (() -> Void)?
     var body: some View {
         HStack(spacing: Space.m) {
-            Button("Back", systemImage: "chevron.left", action: back).labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(Palette.text).frame(width: 44, height: 44).contentShape(.rect).accessibilityIdentifier("back")
+            Button("Back", systemImage: "chevron.left", action: back).labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(Palette.text).buttonStyle(.quiet).accessibilityIdentifier("back")
             let value = Onboarding.progress(step, rebuild: rebuild) ?? 1
             Capsule().fill(Palette.elevated).frame(height: 4)
                 .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(Palette.yellow).frame(width: g.size.width * value) } }
                 .animation(Motion.standard, value: value)
                 .accessibilityElement().accessibilityLabel("Questions").accessibilityValue(value.formatted(.percent.precision(.fractionLength(0))))
-            if let skip { Button("Skip", action: skip).style(.callout, Palette.secondary).frame(minWidth: 44, minHeight: 44).accessibilityIdentifier("skip") } else { Color.clear.frame(width: 44, height: 44) }
+            if let skip { Button("Skip", action: skip).style(.callout, Palette.secondary).buttonStyle(.quiet).accessibilityIdentifier("skip") } else { Color.clear.frame(width: 44, height: 44) }
         }
         .padding(.horizontal, Space.s)
     }

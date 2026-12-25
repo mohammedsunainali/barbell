@@ -2,7 +2,8 @@ import XCTest
 
 /// Opens every screen. Each step fails if the screen does not appear; the pictures are for people.
 @MainActor final class TourTests: BarbellUITestCase {
-    private func back() { app.navigationBars.buttons.firstMatch.tap() }
+    /// iPhone Duo puts the back button at the side, outside any navigation bar.
+    private func back() { let b = app.buttons["BackButton"].firstMatch; (b.exists ? b : app.navigationBars.buttons.firstMatch).tap() }
     func testTabs() {
         launch(seed: "history"); XCTAssertTrue(self["home-title"].waitForExistence(timeout: 8)); app.swipeUp(); shot("50 home lower")
         tab("Plan"); shot("51 plan"); app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'routine-'")).firstMatch.tap()

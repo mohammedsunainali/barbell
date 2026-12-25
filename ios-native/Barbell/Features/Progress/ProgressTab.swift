@@ -106,7 +106,7 @@ private struct StrengthCard: View {
     @State private var rows: [StrengthRow] = []
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            HStack { SectionTitle("Strength"); if rows.count > 5 { Button("See all", action: all).style(.callout, Palette.yellow).frame(minHeight: 44) } }
+            HStack { SectionTitle("Strength"); if rows.count > 5 { Button("See all", action: all).style(.callout, Palette.yellow).buttonStyle(.quiet) } }
             if rows.isEmpty { Text("Log weight and reps, and your estimated one-rep maxes appear here.").style(.callout, Palette.muted) }
             ForEach(rows.prefix(5)) { r in Button { open(r.id) } label: { StrengthRowView(row: r, unit: store.state.unit) }.buttonStyle(.pressable) }
             if !rows.isEmpty { Text("Estimated one-rep max from sets of 12 reps or fewer.").style(.caption, Palette.muted) }

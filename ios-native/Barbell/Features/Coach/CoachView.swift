@@ -226,7 +226,7 @@ private struct SessionCard: View {
                 VStack(spacing: Space.s) {
                     Button { store.start(session); store.coach.mark(message.id, .started, store) } label: { Label("Start workout", systemImage: "play.fill") }.buttonStyle(.primary).disabled(store.active != nil).accessibilityIdentifier("coach-start")
                     Button(isSaved ? "Saved to your routines" : "Save as a routine") { store.update { $0.routines.append(Routine(name: session.name, emoji: session.emoji, ex: session.ex)) }; isSaved = true; store.feedback.play(.select) }
-                        .style(.callout, Palette.secondary).buttonStyle(.plain).frame(maxWidth: .infinity, minHeight: 44).disabled(isSaved)
+                        .style(.callout, Palette.secondary).buttonStyle(.quietWide).disabled(isSaved)
                 }
             }
         }
