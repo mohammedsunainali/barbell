@@ -29,7 +29,7 @@ targets = {
         PRODUCT_BUNDLE_IDENTIFIER=ID, PRODUCT_NAME="Barbell", INFOPLIST_FILE="Config/App-Info.plist", SWIFT_DEFAULT_ACTOR_ISOLATION="MainActor",
         ASSETCATALOG_COMPILER_APPICON_NAME="AppIcon", ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME="AccentColor", LD_RUNPATH_SEARCH_PATHS=run, ENABLE_PREVIEWS="YES",
         INFOPLIST_KEY_CFBundleDisplayName="BARBELL", INFOPLIST_KEY_LSApplicationCategoryType="public.app-category.healthcare-fitness", INFOPLIST_KEY_UIUserInterfaceStyle="Dark",
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation="YES", INFOPLIST_KEY_UIStatusBarStyle="UIStatusBarStyleLightContent",
+        INFOPLIST_KEY_UIStatusBarStyle="UIStatusBarStyleLightContent",
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone="UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight")),
     "BarbellWidgets": ("com.apple.product-type.app-extension", "BarbellWidgets.appex", "wrapper.app-extension", ["BarbellWidgets", "Shared"], dict(
         PRODUCT_BUNDLE_IDENTIFIER=ID + ".widgets", PRODUCT_NAME="BarbellWidgets", INFOPLIST_FILE="Config/Widgets-Info.plist", INFOPLIST_KEY_CFBundleDisplayName="BARBELL",

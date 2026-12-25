@@ -57,11 +57,14 @@ private struct ProfileEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section("Name") { TextField("Your name", text: $p.displayName).textContentType(.givenName).accessibilityIdentifier("profile-name") }
                 Section("Goals, in order of priority") { ForEach(Copy.goals) { g in let i = p.goals.firstIndex(of: g.id); Button { p.toggle(goal: g.id) } label: { HStack { Text(g.title).foregroundStyle(Palette.text); Spacer(); if let i { Text("\(i + 1)").font(.metric(15, .body)).foregroundStyle(Palette.yellow) } } }.disabled(i == nil && p.goals.count >= PlanChoices.maxGoals).accessibilityAddTraits(i == nil ? [] : .isSelected) } }
                 Section { Picker("Experience", selection: $p.experience) { Text("Not set").tag(String?.none); ForEach(PlanChoices.levels, id: \.self) { Text($0).tag(String?.some($0)) } } }
                 Section("Work around") { ForEach(Copy.limits) { l in Toggle(l.title, isOn: Binding { p.limits.contains(l.id) } set: { on in p.limits.removeAll { $0 == l.id }; if on { p.limits.append(l.id) } }) } }
                 Section { NumberField(label: "Height", unit: "cm", value: $p.heightCm, range: 90...260).listRowInsets(EdgeInsets()) } footer: { Text("Changing these does not change your current plan. Build a new plan to use them.") }
+                }
+                .listRowBackground(Palette.surface)
             }
             .scrollContentBackground(.hidden).page().navigationTitle("Your profile").navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -11,7 +11,7 @@ struct DaySheet: View {
         let logged = store.state.workouts.filter { $0.d == day.iso }
         NavigationStack {
             List {
-                if !logged.isEmpty { Section("Trained") { ForEach(logged) { w in WorkoutRow(workout: w) } }.listRowBackground(Palette.surface) }
+                if !logged.isEmpty { Section("Trained") { ForEach(logged) { w in WorkoutRow(workout: w, chevron: false) } }.listRowBackground(Palette.surface) }
                 if day >= .today {
                     Section {
                         choice(weekly.isEmpty ? "Rest, as planned" : AppState.sessionName(weekly) ?? "", "Weekly plan", "calendar", on: set == nil) { $0.dayPlan[day.iso] = nil }

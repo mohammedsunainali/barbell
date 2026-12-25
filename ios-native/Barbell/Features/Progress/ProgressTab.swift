@@ -22,7 +22,7 @@ struct ProgressTab: View {
                                 link("Body weight", "scalemass.fill", .bodyWeight); link("Workout history", "clock.arrow.circlepath", .history)
                             }
                         }
-                        .padding(.horizontal, Space.page).padding(.vertical, Space.l)
+                        .padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
                     }
                 }
             }
@@ -39,7 +39,7 @@ private struct ProgressOverview: View {
     var body: some View {
         let s = store.state, month = s.workouts(inLast: 28), before = s.workouts(inLast: 56).count - month.count, streak = s.streakWeeks()
         VStack(alignment: .leading, spacing: Space.m) {
-            HStack(spacing: Space.s) {
+            Row {
                 StatTile(label: "Streak", value: "\(streak)", unit: streak == 1 ? "week" : "weeks", icon: "flame.fill")
                 StatTile(label: "Last 28 days", value: "\(month.count)", unit: month.count == 1 ? "workout" : "workouts", icon: "calendar")
             }
@@ -130,7 +130,7 @@ private struct EffortCard: View {
         let e = store.state.effortSummary(inLast: 28)
         VStack(alignment: .leading, spacing: Space.m) {
             SectionTitle("Effort, last 28 days")
-            HStack(spacing: Space.s) { StatTile(label: "Rated sets", value: "\(e.rated)", unit: "of \(e.done)"); StatTile(label: "Hard sets", value: "\(e.hard)"); StatTile(label: "Average RIR", value: e.averageRIR.map { Format.number($0) } ?? "—") }
+            Row { StatTile(label: "Rated sets", value: "\(e.rated)", unit: "of \(e.done)"); StatTile(label: "Hard sets", value: "\(e.hard)"); StatTile(label: "Average RIR", value: e.averageRIR.map { Format.number($0) } ?? "—") }
         }
     }
 }
@@ -168,7 +168,7 @@ struct MusclesView: View {
                     Text("An estimate from your logged sets and the time since. How you feel counts more.").style(.caption, Palette.muted)
                 }
             }
-            .padding(Space.page).animation(Motion.fade, value: mode)
+            .padding(Space.page).column().animation(Motion.fade, value: mode)
         }
         .page().navigationTitle("Muscles").navigationBarTitleDisplayMode(.inline)
     }

@@ -17,10 +17,11 @@ struct OptionRow: View {
     var multiple = false, rank: Int?, disabled = false
     let action: () -> Void
     @ScaledMetric private var mark: CGFloat = 24
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.m) {
-                if let s = option.symbol { IconTile(symbol: s, size: 40, tint: selected ? Palette.yellow : Palette.secondary) }
+                if let s = option.symbol, !size.isAccessibilitySize { IconTile(symbol: s, size: 40, tint: selected ? Palette.yellow : Palette.secondary) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.title).style(.headline)
                     if let d = option.detail { Text(d).style(.callout, Palette.muted) }
@@ -178,6 +179,7 @@ struct ScheduleQuestion: View {
     }
 }
 struct WeekdayPicker: View {
+    @Environment(\.dynamicTypeSize) private var size
     @Binding var days: [Int]
     let weekStart: Int
     var body: some View {
@@ -185,7 +187,7 @@ struct WeekdayPicker: View {
             ForEach(Day.order(weekStart), id: \.self) { d in
                 let on = days.contains(d)
                 Button { if on { days.removeAll { $0 == d } } else { days = (days + [d]).sorted() } } label: {
-                    Text(Day.names[d].prefix(3)).font(TextStyle.label.font).minimumScaleFactor(0.7).lineLimit(1).foregroundStyle(on ? Palette.ink : Palette.secondary)
+                    Text(Day.names[d].prefix(size.isAccessibilitySize ? 1 : 3)).font(TextStyle.label.font).minimumScaleFactor(0.7).lineLimit(1).foregroundStyle(on ? Palette.ink : Palette.secondary)
                         .frame(maxWidth: .infinity, minHeight: 56).background(on ? Palette.yellow : Palette.surface, in: .rect(cornerRadius: Radius.small)).overlay { RoundedRectangle(cornerRadius: Radius.small).strokeBorder(on ? .clear : Palette.border) }
                 }
                 .buttonStyle(.pressable).accessibilityLabel(Day.names[d]).accessibilityAddTraits(on ? .isSelected : []).animation(Motion.quick, value: on)

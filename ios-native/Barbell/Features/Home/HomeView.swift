@@ -20,7 +20,7 @@ struct HomeView: View {
                     CoachCard { path.append(.coach) }
                     if let w = store.state.workouts.last { LastWorkoutCard(workout: w) { path.append(.workout(w.id)) } }
                 }
-                .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Space.xxl)
+                .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Space.xxl).column()
             }
             .page().modifier(Routes())
             .toolbar {
@@ -116,7 +116,7 @@ struct NextWorkoutCard: View {
         case .planned:
             VStack(spacing: Space.s) {
                 Button { store.state.weighIn && !weighed ? present(.weighIn(ids)) : store.start(ids) } label: { Label("Start workout", systemImage: "play.fill") }.buttonStyle(.primary).accessibilityIdentifier("start-workout")
-                HStack(spacing: Space.s) {
+                Row {
                     Button(showsExercises ? "Hide exercises" : "View exercises") { showsExercises.toggle() }.buttonStyle(.secondary)
                     Button("Move or skip") { present(.day(today)) }.buttonStyle(.secondary)
                 }
@@ -212,14 +212,15 @@ struct WeekStrip: View {
 private struct DayDot: View {
     let day: Day, isToday: Bool, isDone: Bool, isPlanned: Bool
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
         Button(action: action) {
             VStack(spacing: Space.s) {
-                Text(Day.names[day.weekday].prefix(3)).style(.caption, isToday ? Palette.yellow : Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
+                Text(Day.names[day.weekday].prefix(size.isAccessibilitySize ? 1 : 3)).style(.caption, isToday ? Palette.yellow : Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
                 ZStack {
                     Circle().fill(isDone ? Palette.yellow : isPlanned ? Palette.elevated : .clear)
                     Circle().strokeBorder(isToday && !isDone ? Palette.yellow : isPlanned || isDone ? .clear : Palette.border, lineWidth: 1.5)
-                    if isDone { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink) } else { Text("\(day.parts.day)").font(.metric(15, .body, weight: .semibold)).foregroundStyle(isPlanned ? Palette.text : Palette.muted).minimumScaleFactor(0.6) }
+                    if isDone { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink) } else { Text("\(day.parts.day)").font(.metric(15, .body, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(isPlanned ? Palette.text : Palette.muted).minimumScaleFactor(0.6) }
                 }
                 .frame(maxWidth: 42).aspectRatio(1, contentMode: .fit)
             }
@@ -236,7 +237,7 @@ private struct HomeTiles: View {
     let open: (Route) -> Void
     var body: some View {
         let s = store.state, streak = s.streakWeeks()
-        HStack(spacing: Space.s) {
+        Row {
             Button { open(.history) } label: { StatTile(label: "Workouts", value: "\(s.workouts.count)", icon: "dumbbell.fill") }
             Button { open(.bodyWeight) } label: { StatTile(label: "Weight", value: s.latestBodyWeight.map { Format.number($0.w) } ?? "—", unit: s.latestBodyWeight == nil ? nil : s.unit, icon: "scalemass.fill") }.accessibilityIdentifier("tile-weight")
             Button { store.tab = .progress } label: { StatTile(label: "Streak", value: "\(streak)", unit: streak == 1 ? "week" : "weeks", icon: "flame.fill") }
@@ -268,6 +269,8 @@ private struct LastWorkoutCard: View {
 struct WorkoutRow: View {
     @Environment(AppStore.self) private var store
     let workout: Workout
+    /// Off inside a list, which draws its own.
+    var chevron = true
     var body: some View {
         HStack(spacing: Space.m) {
             VStack(spacing: 0) { Text(workout.date, format: .dateTime.day()).font(.metric(20, .title3)).foregroundStyle(Palette.text); Text(workout.date, format: .dateTime.month(.abbreviated)).style(.caption, Palette.muted) }.frame(width: 44)
@@ -277,7 +280,7 @@ struct WorkoutRow: View {
             }
             Spacer(minLength: 0)
             if let n = workout.prs?.count, n > 0 { Label("\(n)", systemImage: "trophy.fill").font(TextStyle.label.font).foregroundStyle(Palette.yellow).accessibilityLabel(n == 1 ? "1 record" : "\(n) records") }
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            if chevron { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true) }
         }
         .contentShape(.rect).accessibilityElement(children: .combine)
     }

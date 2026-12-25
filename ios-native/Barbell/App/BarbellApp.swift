@@ -40,10 +40,14 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if !store.isLoaded { LaunchView().transition(.opacity) }
-            else if isOnboarding || Onboarding.isNeeded(store.state) {
-                OnboardingView { isOnboarding = false }.onAppear { isOnboarding = true }.transition(.opacity)
-            } else { MainTabs().transition(.opacity) }
+            if store.isLoaded {
+                if isOnboarding || Onboarding.isNeeded(store.state) {
+                    OnboardingView { isOnboarding = false }.onAppear { isOnboarding = true }.transition(.asymmetric(insertion: .identity, removal: .opacity))
+                } else { MainTabs().transition(.opacity) }
+            }
+            // The welcome screen's own mark starts where this one stands, so there this one simply goes.
+            LaunchView().opacity(store.isLoaded ? 0 : 1).animation(Onboarding.isNeeded(store.state) ? nil : Motion.calm(Motion.gentle, reduce), value: store.isLoaded)
+                .allowsHitTesting(false).accessibilityHidden(store.isLoaded)
         }
         .animation(Motion.calm(Motion.gentle, reduce), value: store.isLoaded)
         .animation(Motion.calm(Motion.gentle, reduce), value: isOnboarding)
@@ -54,7 +58,7 @@ struct RootView: View {
 
 /// The launch screen's mark, in the same place, until the training is read.
 private struct LaunchView: View {
-    var body: some View { Image(.brandIcon).resizable().scaledToFit().frame(width: 120, height: 120).frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityLabel("BARBELL") }
+    var body: some View { Image(.brandIcon).resizable().scaledToFit().frame(width: 120, height: 120).frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea().accessibilityLabel("BARBELL") }
 }
 
 /// Everything the person must know about their data, said once and in plain words.

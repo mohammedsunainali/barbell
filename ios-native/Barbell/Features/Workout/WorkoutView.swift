@@ -27,7 +27,7 @@ struct WorkoutView: View {
                                 Button { sheet = .add } label: { Label("Add exercise", systemImage: "plus") }.buttonStyle(.secondary).accessibilityIdentifier("add-exercise")
                                 WorkoutNote()
                             }
-                            .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Space.l)
+                            .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Space.l).column()
                             .animation(Motion.calm(Motion.standard, reduce), value: a.cur).animation(Motion.calm(Motion.standard, reduce), value: a.entries.map(\.sets.count))
                         }
                         .scrollDismissesKeyboard(.interactively)
@@ -61,7 +61,7 @@ struct WorkoutView: View {
                     if a.doneUnits > 0 { Button("Finish and save") { Task { await store.finishWorkout() } } } else { Button("Discard workout", role: .destructive) { store.discardWorkout() } }
                     Button("Keep training", role: .cancel) {}
                 } message: { Text(finishText(a)) }
-                .alert("Discard this workout?", isPresented: $asksToDiscard) { Button("Discard", role: .destructive) { store.discardWorkout() }; Button("Keep training", role: .cancel) {} } message: { Text("\(a.doneUnits) logged sets will be deleted. This cannot be undone.") }
+                .alert("Discard this workout?", isPresented: $asksToDiscard) { Button("Discard", role: .destructive) { store.discardWorkout() }; Button("Keep training", role: .cancel) {} } message: { Text(a.doneUnits == 0 ? "Nothing is logged yet." : "\(a.doneUnits) logged \(a.doneUnits == 1 ? "set" : "sets") will be deleted. This cannot be undone.") }
             }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = store.state.keepAwake }
@@ -128,14 +128,23 @@ private struct WorkoutDock: View {
     @Environment(AppStore.self) private var store
     let active: ActiveWorkout
     let finish: () -> Void
+    /// While the keyboard is up the set being typed needs the room.
+    @State private var isTyping = false
+    /// A phone on its side has no height to spare: rest and the button share a row.
+    @Environment(\.verticalSizeClass) private var height
     var body: some View {
-        VStack(spacing: Space.s) {
+        ZStack { if !isTyping { dock } }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isTyping = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isTyping = false }
+    }
+    private var dock: some View {
+        (height == .compact ? AnyLayout(HStackLayout(spacing: Space.l)) : AnyLayout(VStackLayout(spacing: Space.s))) {
             if let r = active.rest { RestBar(rest: r) }
             if let n = next {
                 Button { complete(n) } label: { Text(title(n)).lineLimit(1).minimumScaleFactor(0.7) }.buttonStyle(.primary).accessibilityIdentifier("complete-set")
             } else { Button("Finish workout", action: finish).buttonStyle(.primary).accessibilityIdentifier("finish") }
         }
-        .padding(.horizontal, Space.page).padding(.top, Space.m).padding(.bottom, Space.s)
+        .padding(.horizontal, Space.page).padding(.top, Space.m).padding(.bottom, Space.s).column()
         .background { Rectangle().fill(.bar).ignoresSafeArea() }.overlay(alignment: .top) { Divider().overlay(Palette.border) }
     }
     private struct Next { let entry: Int, set: Int, side: Side? }
@@ -156,23 +165,27 @@ private struct WorkoutDock: View {
 
 private struct RestBar: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var size
     let rest: RestTimer
     var body: some View {
-        HStack(spacing: Space.s) {
-            TimelineView(.animation(minimumInterval: 0.1)) { t in
+        Row {
+            TimelineView(.animation(minimumInterval: 0.25)) { t in
                 let left = max(0, rest.endsAt.timeIntervalSince(t.date))
                 HStack(spacing: Space.m) {
                     ProgressRing(value: rest.total > 0 ? left / rest.total : 0, line: 4).frame(width: 36, height: 36)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(Format.clock(left.rounded(.up))).font(.metric(24, .title2)).foregroundStyle(Palette.text).accessibilityIdentifier("rest-clock")
+                        Text(Format.clock(left.rounded(.up))).font(.metric(24, .title2)).foregroundStyle(Palette.text).lineLimit(1).fixedSize().accessibilityIdentifier("rest-clock")
                         Text("Rest").style(.caption, Palette.muted)
                     }
                 }
             }
-            Spacer(minLength: 0)
+            if !size.isAccessibilitySize { Spacer(minLength: 0) }
+            HStack(spacing: Space.s) {
             Button("−15") { store.addRest(-15) }.accessibilityLabel("15 seconds less")
             Button("+15") { store.addRest(15) }.accessibilityLabel("15 seconds more")
             Button("Skip") { store.skipRest() }.accessibilityLabel("Skip rest").accessibilityIdentifier("skip-rest")
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
         }
         .buttonStyle(.secondaryCompact)
         .task(id: rest.endsAt) {

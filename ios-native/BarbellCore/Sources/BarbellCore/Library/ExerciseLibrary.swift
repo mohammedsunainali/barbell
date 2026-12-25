@@ -18,7 +18,9 @@ public struct ExerciseLibrary: Sendable {
         return try? JSONDecoder().decode(T.self, from: data)
     }
     /// Reads the files before the first screen needs them.
-    public static func warmUp() { _ = index; _ = SearchIndex.builtIn }
+    public static func warmUp() { _ = index }
+    /// Search and instructions are only needed once someone opens the library.
+    public static func warmUpSearch() { _ = SearchIndex.builtIn; _ = steps }
 
     public subscript(id: String) -> Exercise? { custom[id] ?? Self.index[id] }
     public var all: [Exercise] { customOrder + Self.builtIn }

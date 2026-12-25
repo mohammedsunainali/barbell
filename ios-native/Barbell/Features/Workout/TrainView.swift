@@ -22,8 +22,8 @@ struct TrainView: View {
                     } else {
                         VStack(spacing: Space.s) {
                             Button { store.start([]) } label: { Label("Start empty workout", systemImage: "plus") }.buttonStyle(.primary).accessibilityIdentifier("empty-workout")
-                            HStack(spacing: Space.s) {
-                                Button { logsPast = true } label: { Label("Log a past one", systemImage: "clock.arrow.circlepath") }.buttonStyle(.secondary)
+                            Row {
+                                Button { logsPast = true } label: { Label("Log past", systemImage: "clock.arrow.circlepath") }.buttonStyle(.secondary)
                                 Button { path.append(.library) } label: { Label("Exercises", systemImage: "list.bullet") }.buttonStyle(.secondary).accessibilityIdentifier("library")
                             }
                         }
@@ -36,7 +36,7 @@ struct TrainView: View {
                         ForEach(store.state.routines) { r in RoutineStartRow(routine: r, minutes: store.state.minutes([r]), last: last(r.id), canStart: store.active == nil && !r.ex.isEmpty, open: { path.append(.routine(r.id)) }) { store.start([r.id]) } }
                     }
                 }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.l)
+                .padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
             }
             .page().navigationTitle("Workout").modifier(Routes())
             .sheet(isPresented: $logsPast) { PastWorkoutSheet() }
@@ -48,13 +48,13 @@ private struct RoutineStartRow: View {
     let routine: Routine, minutes: Int, last: Day?, canStart: Bool
     let open: () -> Void, start: () -> Void
     var body: some View {
-        HStack(spacing: Space.m) {
+        Row(spacing: Space.m) {
             Button(action: open) {
                 HStack(spacing: Space.m) {
                     IconTile(symbol: routine.symbol)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(routine.name).style(.headline).multilineTextAlignment(.leading)
-                        Text(routine.ex.isEmpty ? "No exercises yet" : "\(routine.ex.count) exercises · about \(minutes) min").style(.callout, Palette.muted)
+                        Text(routine.ex.isEmpty ? "No exercises yet" : "\(routine.ex.count) exercises · \(minutes) min").style(.callout, Palette.muted)
                         if let last { Text("Last trained \(last.noon.formatted(.relative(presentation: .named)))").style(.caption, Palette.muted) }
                     }
                     Spacer(minLength: 0)
@@ -77,9 +77,12 @@ struct PastWorkoutSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 DatePicker("When", selection: $date, in: ...Date())
                 Stepper("\(minutes) minutes", value: $minutes, in: 5...300, step: 5)
                 Picker("Routine", selection: $routine) { Text("None").tag(String?.none); ForEach(store.state.routines) { Text($0.name).tag(String?.some($0.id)) } }
+                }
+                .listRowBackground(Palette.surface)
             }
             .scrollContentBackground(.hidden).navigationTitle("Log a past workout").navigationBarTitleDisplayMode(.inline)
             .toolbar {

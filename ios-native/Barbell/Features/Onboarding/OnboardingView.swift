@@ -11,6 +11,7 @@ struct OnboardingView: View {
     let onDone: () -> Void
     @State private var step = OnboardingStep.welcome
     @State private var forward = true
+    @State private var hasMoved = false
     @State private var draft = Profile()
     @State private var isLoaded = false
     @State private var saved: TrainingPlan?
@@ -20,7 +21,7 @@ struct OnboardingView: View {
             if let saved { ReadyView(plan: saved, onDone: onDone).transition(.opacity) }
             else if isLoaded {
                 switch step {
-                case .welcome: WelcomeView { go(.name) }.transition(change)
+                case .welcome: WelcomeView(isFirst: !hasMoved) { go(.name) }.transition(hasMoved ? change : .identity)
                 case .plan: PlanPreviewStep(profile: $draft, rebuild: rebuild, back: back, edit: { go(.goals, forward: false) }, manual: finishByHand, accepted: accepted).transition(change)
                 default: QuestionView(step: step, rebuild: rebuild, profile: $draft, back: back, next: next).id(step).transition(change)
                 }
@@ -39,7 +40,7 @@ struct OnboardingView: View {
         reduce ? .opacity : .asymmetric(insertion: .offset(x: forward ? 28 : -28).combined(with: .opacity), removal: .opacity)
     }
     private func go(_ s: OnboardingStep, forward f: Bool = true) {
-        forward = f; step = s
+        forward = f; step = s; hasMoved = true
         if !rebuild { store.update { $0.onboarding.step = s.rawValue; $0.onboarding.version = Onboarding.version } }
         store.feedback.play(.select)
     }
@@ -56,22 +57,35 @@ struct OnboardingView: View {
 }
 
 private struct WelcomeView: View {
+    /// Straight after launch the mark rises from where the launch screen left it.
+    let isFirst: Bool
     let start: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var isShown = false
+    @State private var middle: CGFloat = 0
     @State private var legal: LegalPage?
     var body: some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { g in g.frame(in: .global).minY - g.safeAreaInsets.top + (g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) / 2 } action: { middle = $0 }
+            .task {
+                if isFirst, !reduce { try? await Task.sleep(for: .milliseconds(120)) }
+                withAnimation(isFirst ? Motion.calm(.spring(duration: 0.55, bounce: 0.15), reduce) : Motion.calm(Motion.gentle, reduce)) { isShown = true }
+            }
+            .sheet(item: $legal) { page in NavigationStack { LegalView(page: page).toolbar { ToolbarItem(placement: .confirmationAction) { DismissButton() } } } }
+    }
+    private var content: some View {
         VStack(spacing: 0) {
-            Spacer()
+            Spacer(minLength: Space.l)
             VStack(spacing: Space.xl) {
                 Image(.brandIcon).resizable().scaledToFit().frame(width: 120, height: 120).accessibilityHidden(true)
+                    .visualEffect { [rises = isFirst && !isShown && !reduce && middle > 0, middle] c, g in c.offset(y: rises ? middle - g.frame(in: .global).midY : 0) }
                 VStack(spacing: Space.s) {
                     Text("Welcome to BARBELL").style(.display).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                     Text("Your workout. Your progress.").style(.body, Palette.secondary)
                 }
-                .opacity(isShown ? 1 : 0).offset(y: isShown || reduce ? 0 : 10)
+                .opacity(isShown ? 1 : 0).offset(y: isShown || reduce ? 0 : 10).animation(Motion.calm(Motion.gentle.delay(isFirst ? 0.2 : 0), reduce), value: isShown)
             }
-            Spacer()
+            Spacer(minLength: Space.l)
             VStack(spacing: Space.m) {
                 Button("Get started", action: start).buttonStyle(.primary).accessibilityIdentifier("get-started")
                 Text("No account needed.").style(.callout, Palette.secondary)
@@ -84,9 +98,7 @@ private struct WelcomeView: View {
             }
             .opacity(isShown ? 1 : 0)
         }
-        .padding(.horizontal, Space.xl).padding(.bottom, Space.s)
-        .onAppear { withAnimation(Motion.calm(Motion.gentle.delay(0.1), reduce)) { isShown = true } }
-        .sheet(item: $legal) { page in NavigationStack { LegalView(page: page).toolbar { ToolbarItem(placement: .confirmationAction) { DismissButton() } } } }
+        .padding(.horizontal, Space.xl).padding(.bottom, Space.s).column().fitsOrScrolls()
     }
 }
 struct DismissButton: View {
@@ -102,7 +114,7 @@ struct OnboardingHeader: View {
     var body: some View {
         HStack(spacing: Space.m) {
             Button("Back", systemImage: "chevron.left", action: back).labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(Palette.text).frame(width: 44, height: 44).contentShape(.rect).accessibilityIdentifier("back")
-            let value = Onboarding.progress(step, rebuild: rebuild) ?? 0
+            let value = Onboarding.progress(step, rebuild: rebuild) ?? 1
             Capsule().fill(Palette.elevated).frame(height: 4)
                 .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(Palette.yellow).frame(width: g.size.width * value) } }
                 .animation(Motion.standard, value: value)
@@ -129,10 +141,10 @@ struct OnboardingPage<Content: View, Footer: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
                 content
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.page).padding(.vertical, Space.l)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
         }
         .scrollBounceBehavior(.basedOnSize).scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) { VStack(spacing: Space.s) { footer }.padding(.horizontal, Space.page).padding(.top, Space.m).padding(.bottom, Space.s).background(Palette.black) }
+        .safeAreaInset(edge: .bottom) { VStack(spacing: Space.s) { footer }.padding(.horizontal, Space.page).padding(.top, Space.m).padding(.bottom, Space.s).column().background(Palette.black) }
         .onAppear { titleFocused = true }
     }
 }

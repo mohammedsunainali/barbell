@@ -77,7 +77,7 @@ struct FinishSummaryView: View {
                     Text("Workout saved").style(.display).accessibilityAddTraits(.isHeader).accessibilityIdentifier("summary-title")
                     Text("\(w.name ?? "Workout"). Training day \(summary.day) this week.").style(.body, Palette.secondary).multilineTextAlignment(.center)
                 }
-                HStack(spacing: Space.s) {
+                Row {
                     StatTile(label: "Time", value: w.duration.map(Format.duration) ?? "—")
                     StatTile(label: "Sets", value: "\(w.workSetsDone)")
                     StatTile(label: "Volume", value: w.volume.formatted(.number.precision(.fractionLength(0))), unit: unit)
@@ -92,7 +92,7 @@ struct FinishSummaryView: View {
                 VStack(alignment: .leading, spacing: Space.m) { SectionTitle("Muscles trained"); BodyMapView(shades: BodyMapView.shades(store.state.load([w])), figure: store.state.body).frame(height: 220).frame(maxWidth: .infinity) }.card()
                 Button("Done") { dismiss() }.buttonStyle(.primary).accessibilityIdentifier("summary-done")
             }
-            .padding(Space.xl)
+            .padding(Space.xl).column()
         }
         .page().presentationDragIndicator(.visible)
         .onAppear { withAnimation(Motion.calm(.spring(duration: 0.45, bounce: 0.3).delay(0.1), reduce)) { isShown = true } }

@@ -25,7 +25,7 @@ struct PlanView: View {
                         RoutineCards(open: { path.append(.routine($0)) }, create: create)
                     }
                 }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.l)
+                .padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
             }
             .page().navigationTitle("Plan").modifier(Routes())
             .toolbar {
@@ -51,6 +51,7 @@ struct PlanView: View {
 }
 
 private struct WeekPlan: View {
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(AppStore.self) private var store
     let edit: (Int) -> Void
     var body: some View {
@@ -63,10 +64,10 @@ private struct WeekPlan: View {
                     if i > 0 { Divider().overlay(Palette.border) }
                     Button { edit(d) } label: {
                         HStack(spacing: Space.m) {
-                            Text(Day.names[d].prefix(3)).style(.headline, d == today ? Palette.yellow : Palette.secondary).frame(width: 48, alignment: .leading)
+                            Text(Day.names[d].prefix(3)).style(.headline, d == today ? Palette.yellow : Palette.secondary).lineLimit(1).fixedSize().frame(minWidth: size.isAccessibilitySize ? 88 : 48, alignment: .leading)
                             Text(list.isEmpty ? "Rest" : list.map(\.name).joined(separator: " + ")).style(.body, list.isEmpty ? Palette.muted : Palette.text).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            if !list.isEmpty { Text("\(s.minutes(list)) min").style(.caption, Palette.muted) }
+                            if !list.isEmpty, !size.isAccessibilitySize { Text("\(s.minutes(list)) min").style(.caption, Palette.muted) }
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
                         }
                         .frame(minHeight: 52).contentShape(.rect)
@@ -142,7 +143,7 @@ private struct StarterPlansSheet: View {
                 VStack(spacing: Space.s) {
                     ForEach(StarterPlan.all) { p in OptionRow(option: Option(id: p.id, title: p.name, detail: "\(p.days) days. \(p.summary)"), selected: chosen?.id == p.id) { chosen = p } }
                 }
-                .padding(Space.page)
+                .padding(Space.page).column()
             }
             .page().navigationTitle("Classic plans").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { DismissButton(title: "Cancel") } }
@@ -152,7 +153,7 @@ private struct StarterPlansSheet: View {
                         Button("Add and plan my week") { add(chosen, true) }.buttonStyle(.primary)
                         if !store.state.week.isEmpty { Button("Add, keep days already planned") { add(chosen, false) }.buttonStyle(.secondary) }
                     }
-                    .padding(Space.page).background(.bar)
+                    .padding(Space.page).column().background(.bar)
                 }
             }
         }

@@ -32,7 +32,7 @@ struct PlanPreviewStep: View {
                     .buttonStyle(.primary).accessibilityIdentifier("use-plan")
                     .confirmationDialog("Replace your weekly schedule?", isPresented: $asksToReplace, titleVisibility: .visible) { Button("Replace schedule") { save(plan, replace: true) } } message: { Text("The new sessions take over your week. Your current routines stay in your list, and logged workouts are not touched.") }
                 }
-                HStack(spacing: Space.s) {
+                Row {
                     if case .success = result { Button("Show another") { profile.planVariant = (profile.planVariant ?? 0) + 1; store.feedback.play(.select) }.accessibilityIdentifier("another-plan") }
                     Button("Edit answers", action: edit)
                     if !rebuild { Button("Set up myself", action: manual).accessibilityIdentifier("manual") }
@@ -61,7 +61,7 @@ struct PlanSummary: View {
     @State private var open: String?
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            HStack(spacing: Space.s) {
+            Row {
                 StatTile(label: plan.schedule.count == 1 ? "Day a week" : "Days a week", value: "\(plan.schedule.count)")
                 StatTile(label: "Minutes at most", value: "\(plan.minutes)")
                 StatTile(label: "Rest days", value: "\(7 - plan.schedule.count)")
@@ -135,7 +135,7 @@ struct ReadyView: View {
             Spacer()
             Button("Let’s get stronger", action: onDone).buttonStyle(.primary).accessibilityIdentifier("ready")
         }
-        .padding(.horizontal, Space.xl).padding(.bottom, Space.l)
+        .padding(.horizontal, Space.xl).padding(.bottom, Space.l).column().fitsOrScrolls()
         .onAppear { withAnimation(Motion.calm(.spring(duration: 0.5, bounce: 0.25), reduce)) { isShown = true } }
     }
     private var line: String {

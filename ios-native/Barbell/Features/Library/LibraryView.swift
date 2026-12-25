@@ -57,6 +57,7 @@ struct CustomExerciseEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section { TextField("Exercise name", text: $draft.n).textInputAutocapitalization(.words) } footer: { if let error { Text(error).foregroundStyle(Palette.error) } }
                 Section {
                     Picker("Body part", selection: $draft.bp) { ForEach(ExerciseLibrary.bodyParts, id: \.self) { Text(Format.title($0)).tag($0) } }
@@ -69,6 +70,8 @@ struct CustomExerciseEditor: View {
                     }
                 }
                 Section("Notes") { TextField("Setup, cues, anything to remember", text: Binding { draft.desc ?? "" } set: { draft.desc = $0 }, axis: .vertical).lineLimit(3...8) }
+                }
+                .listRowBackground(Palette.surface)
             }
             .scrollContentBackground(.hidden).page()
             .navigationTitle(existing == nil ? "New exercise" : "Edit exercise").navigationBarTitleDisplayMode(.inline)
@@ -107,7 +110,7 @@ private struct MuscleChoice: View {
             Button { chosen.formSymmetricDifference([m]) } label: {
                 HStack { Text(m.name).foregroundStyle(Palette.text); Spacer(); if chosen.contains(m) { Image(systemName: "checkmark").foregroundStyle(Palette.yellow) } }
             }
-            .accessibilityAddTraits(chosen.contains(m) ? .isSelected : [])
+            .accessibilityAddTraits(chosen.contains(m) ? .isSelected : []).listRowBackground(Palette.surface)
         }
         .scrollContentBackground(.hidden).page().navigationTitle(title)
     }

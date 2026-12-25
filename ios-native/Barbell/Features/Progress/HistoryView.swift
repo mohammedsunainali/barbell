@@ -13,7 +13,7 @@ struct HistoryView: View {
     var body: some View {
         List {
             ForEach(months) { m in
-                Section { ForEach(m.workouts) { w in NavigationLink(value: Route.workout(w.id)) { WorkoutRow(workout: w) } } } header: { HStack { Text(m.title); Spacer(); Text("\(m.workouts.count)") }.textCase(nil) }
+                Section { ForEach(m.workouts) { w in NavigationLink(value: Route.workout(w.id)) { WorkoutRow(workout: w, chevron: false) }.accessibilityIdentifier("workout-\(w.id)").alignmentGuide(.listRowSeparatorLeading) { _ in 0 } } } header: { HStack { Text(m.title); Spacer(); Text("\(m.workouts.count)") }.textCase(nil) }
                     .listRowBackground(Palette.black).listRowSeparatorTint(Palette.border)
             }
         }
@@ -35,12 +35,12 @@ struct WorkoutDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     VStack(alignment: .leading, spacing: Space.xs) { Text(w.name ?? "Workout").style(.title); Text(w.date.formatted(.dateTime.weekday(.wide).day().month(.wide).year())).style(.callout, Palette.secondary) }
-                    HStack(spacing: Space.s) { StatTile(label: "Time", value: w.duration.map(Format.duration) ?? "—"); StatTile(label: "Sets", value: "\(w.workSetsDone)"); StatTile(label: "Volume", value: w.volume.formatted(.number.precision(.fractionLength(0))), unit: unit) }
+                    Row { StatTile(label: "Time", value: w.duration.map(Format.duration) ?? "—"); StatTile(label: "Sets", value: "\(w.workSetsDone)"); StatTile(label: "Volume", value: w.volume.formatted(.number.precision(.fractionLength(0))), unit: unit) }
                     ForEach(w.entries) { e in LoggedEntry(entry: e, isRecord: w.prs?.contains(e.exercise) == true) }
                     if let n = w.note, !n.isEmpty { VStack(alignment: .leading, spacing: Space.s) { SectionTitle("Note"); Text(n).style(.body, Palette.secondary) } }
                     VStack(alignment: .leading, spacing: Space.m) { SectionTitle("Muscles trained"); BodyMapView(shades: BodyMapView.shades(store.state.load([w])), figure: store.state.body).frame(height: 220).frame(maxWidth: .infinity) }.card()
                 }
-                .padding(Space.page)
+                .padding(Space.page).column()
             }
             .page().navigationBarTitleDisplayMode(.inline)
             .toolbar {

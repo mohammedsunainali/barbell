@@ -50,6 +50,7 @@ final class AppStore {
                 feedback.apply(state)
                 isLoaded = true
                 if let active { live.update(active, state) } else { live.end() }
+                Task.detached(priority: .utility) { ExerciseLibrary.warmUpSearch() }
             }
         }
         await loading?.value
@@ -134,6 +135,7 @@ final class AppStore {
     func adopt(_ plan: TrainingPlan, profile: Profile, replaceWeek: Bool) async throws {
         try await save(plan: plan, replaceWeek: replaceWeek)
         update { $0.personalization = profile; $0.applyEquipment(profile.equipment ?? []); $0.onboarding.complete = true; $0.onboarding.step = OnboardingStep.plan.rawValue }
+        guard await flush() else { throw BackupError(message: saveFailure ?? "The phone could not save your plan.") }
         await alerts.syncReminders(state)
     }
 }

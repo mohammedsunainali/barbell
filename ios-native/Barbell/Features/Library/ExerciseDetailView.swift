@@ -23,11 +23,11 @@ struct ExerciseDetailView: View {
                     ExerciseNote(id: id)
                 } else { EmptyMessage(title: "Exercise not found", text: "It may have been deleted.", symbol: "questionmark") }
             }
-            .padding(.horizontal, Space.page).padding(.vertical, Space.l)
+            .padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
         }
         .page().navigationTitle(exercise?.name ?? "").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if let add { Button("Add to workout", action: add).buttonStyle(.primary).padding(.horizontal, Space.page).padding(.vertical, Space.s).background(.bar) }
+            if let add { Button("Add to workout", action: add).buttonStyle(.primary).padding(.horizontal, Space.page).padding(.vertical, Space.s).column().background(.bar) }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -131,7 +131,7 @@ private struct ExerciseHistorySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             SectionTitle("Your progress")
-            HStack(spacing: Space.s) {
+            Row {
                 StatTile(label: "Best", value: Format.number(history.best), unit: history.metric == .weight ? unit : history.metric == .reps ? "reps" : history.metric == .sec ? "s" : "min")
                 if let e = history.estimates.map(\.value).max() { StatTile(label: "Est. 1-rep max", value: Format.number(e), unit: unit) }
                 StatTile(label: "Sessions", value: "\(history.sessions.count)")

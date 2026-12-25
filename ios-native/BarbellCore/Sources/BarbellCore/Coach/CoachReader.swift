@@ -168,7 +168,7 @@ public struct CoachReader {
                 if n > 1, Self.nick[phrase] == nil, let edge = part.last, ["up", "on", "one", "to", "with", "in", "over", "and"].contains(edge) && !["pull up", "push up", "chin up", "sit up"].contains(part.suffix(2).joined(separator: " ")) { continue }
                 let set = Set(words)
                 let mine = own.filter { set.isSubset(of: $0.1) }.min { $0.1.count < $1.1.count }?.0
-                if let id = mine ?? Self.nick[phrase].flatMap { ImportNames.hevy($0) ?? ImportNames.match($0) } ?? ImportNames.hevy(phrase) ?? ImportNames.match(phrase) ?? (n > 1 ? loose(set) : nil) { if !out.contains(id) { out.append(id) }; step = n; break }
+                if let id = mine ?? Self.nick[phrase].flatMap({ ImportNames.hevy($0) ?? ImportNames.match($0) }) ?? ImportNames.hevy(phrase) ?? ImportNames.match(phrase) ?? (n > 1 ? loose(set) : nil) { if !out.contains(id) { out.append(id) }; step = n; break }
             }
             i += step
         }

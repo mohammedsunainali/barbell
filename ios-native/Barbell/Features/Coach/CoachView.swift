@@ -24,7 +24,7 @@ struct CoachView: View {
                     }
                     if let q = chat.pending { VStack(alignment: .leading, spacing: Space.l) { QuestionBubble(text: q); Thinking() }.id("pending").transition(.opacity) }
                 }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.l)
+                .padding(.horizontal, Space.page).padding(.vertical, Space.l).column()
             }
             .defaultScrollAnchor(.bottom, for: .initialOffset)
             .scrollDismissesKeyboard(.interactively)
@@ -49,7 +49,7 @@ struct CoachView: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: Space.s) {
-            TextField("Ask your coach", text: $text, axis: .vertical).lineLimit(1...5).style(.body).focused($isTyping).submitLabel(.send)
+            TextField("Ask your coach", text: $text, prompt: Text("Ask your coach").foregroundStyle(Palette.muted), axis: .vertical).lineLimit(1...5).style(.body).focused($isTyping).submitLabel(.send)
                 .onChange(of: text) { _, t in if t.hasSuffix("\n") { text = String(t.dropLast()); send() } }
                 .padding(.leading, Space.l).padding(.vertical, 11).accessibilityIdentifier("coach-field")
             Button { if store.coach.pending == nil { send() } else { text = store.coach.cancel() } } label: {
@@ -59,7 +59,7 @@ struct CoachView: View {
             .buttonStyle(.pressable).disabled(!canSend).padding(.trailing, 3).padding(.bottom, 1)
             .accessibilityLabel(store.coach.pending == nil ? "Send" : "Stop").accessibilityIdentifier("coach-send")
         }
-        .frame(minHeight: 46).floating(24).padding(.horizontal, Space.l).padding(.vertical, Space.s)
+        .frame(minHeight: 46).floating(24).padding(.horizontal, Space.l).padding(.vertical, Space.s).column()
     }
     private var canSend: Bool { store.coach.pending != nil || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private func send() { let q = text; guard canSend, store.coach.pending == nil else { return }; text = ""; ask(q) }
@@ -113,7 +113,7 @@ private struct CoachExchange: View {
             case nil: EmptyView()
             }
             if !r.sources.isEmpty { SourceList(sources: r.sources) }
-            if isLast, !r.suggestions.isEmpty { FlowLayout(spacing: Space.s) { ForEach(r.suggestions, id: \.self) { s in Chip(title: s, selected: false) { ask(s) } } } }
+            if isLast, message.outcome != .applied, !r.suggestions.isEmpty { FlowLayout(spacing: Space.s) { ForEach(r.suggestions, id: \.self) { s in Chip(title: s, selected: false) { ask(s) } } } }
         }
     }
 }
@@ -280,14 +280,14 @@ private struct PlanOfferSheet: View {
     @State private var failure: String?
     var body: some View {
         NavigationStack {
-            ScrollView { PlanSummary(plan: offer.plan, goals: offer.profile.goals, unit: store.state.unit, weekStart: store.state.weekStart).padding(Space.page) }
+            ScrollView { PlanSummary(plan: offer.plan, goals: offer.profile.goals, unit: store.state.unit, weekStart: store.state.weekStart).padding(Space.page).column() }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: Space.s) {
                         if let failure { Text(failure).style(.callout, Palette.error) }
                         Text("This replaces your weekly schedule. Your current routines are kept.").style(.caption, Palette.muted).multilineTextAlignment(.center)
                         Button { save() } label: { if isSaving { HStack(spacing: Space.s) { ProgressView().tint(Palette.ink); Text("Saving your plan") } } else { Text("Use this plan") } }.buttonStyle(.primary).disabled(isSaving).accessibilityIdentifier("coach-use-plan")
                     }
-                    .padding(.horizontal, Space.page).padding(.vertical, Space.m).background(Palette.black)
+                    .padding(.horizontal, Space.page).padding(.vertical, Space.m).column().background(Palette.black)
                 }
                 .page().navigationTitle("Your new plan").navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
@@ -315,7 +315,7 @@ private struct AboutCoach: View {
                         HStack(alignment: .top, spacing: Space.m) { IconTile(symbol: i); VStack(alignment: .leading, spacing: 2) { Text(h).style(.headline); Text(t).style(.callout, Palette.secondary) } }.accessibilityElement(children: .combine)
                     }
                 }
-                .padding(Space.page).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.page).column().frame(maxWidth: .infinity, alignment: .leading)
             }
             .page().navigationTitle("How the coach works").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { DismissButton() } }
         }

@@ -116,6 +116,7 @@ struct ConfigEditor: View {
         let lib = store.library, mode = lib.mode(c), unit = store.state.unit, step = store.state.loadStep(c), policy = store.state.policy(c, routine)
         NavigationStack {
             Form {
+                Group {
                 Section {
                     ValueStepper(label: "Sets", value: Double(c.sets ?? 3), step: 1, places: 0, minimum: 1) { c.sets = Int($0) }
                     switch mode {
@@ -154,6 +155,8 @@ struct ConfigEditor: View {
                     }
                 }
                 Section("Note") { TextField("Cues for this routine", text: Binding { c.note ?? "" } set: { c.note = $0.isEmpty ? nil : String($0.prefix(300)) }, axis: .vertical).lineLimit(1...4) }
+                }
+                .listRowBackground(Palette.surface)
             }
             .scrollContentBackground(.hidden).page().navigationTitle(lib.name(c.id)).navigationBarTitleDisplayMode(.inline)
             .toolbar {

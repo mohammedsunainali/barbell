@@ -211,13 +211,15 @@ struct ValueStepper: View {
     @State private var text = ""
     @FocusState private var typing: Bool
     var body: some View {
-        HStack(spacing: Space.s) {
+        Row {
             Text(label).style(.callout, Palette.secondary).lineLimit(2).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+            HStack(spacing: Space.s) {
             RepeatButton(symbol: "minus", label: "Less", size: 48) { set(Progression.addStep(value, -step, grid: step)) }.accessibilityLabel("Less \(label)").accessibilityIdentifier("less-\(label)")
             TextField("", text: $text).keyboardType(places == 0 ? .numberPad : .decimalPad).multilineTextAlignment(.center).font(.metric(22, .title2)).foregroundStyle(typing ? Palette.yellow : Palette.text).focused($typing)
-                .frame(width: 84).frame(minHeight: 48).background(Palette.black.opacity(0.4), in: .rect(cornerRadius: Radius.small))
+                .minimumScaleFactor(0.6).frame(width: 84).frame(minHeight: 48).background(Palette.black.opacity(0.4), in: .rect(cornerRadius: Radius.small))
                 .accessibilityLabel(label).accessibilityIdentifier("value-\(label)")
             RepeatButton(symbol: "plus", label: "More", size: 48) { set(Progression.addStep(value, step, grid: step)) }.accessibilityLabel("More \(label)").accessibilityIdentifier("more-\(label)")
+            }
         }
         .onAppear { text = shown }
         .onChange(of: value) { if !typing { text = shown } }

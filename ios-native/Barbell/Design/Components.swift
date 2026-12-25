@@ -62,6 +62,10 @@ extension View {
             .background(selected ? Palette.elevated : Palette.surface, in: .rect(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(selected ? Palette.yellow : Palette.border, lineWidth: selected ? 1.5 : 1) }
     }
+    /// One readable column in the middle of a wide screen; the full width of a phone.
+    func column(_ width: CGFloat = 640) -> some View { frame(maxWidth: width).frame(maxWidth: .infinity) }
+    /// A screen that fills the height, and scrolls when the text or the phone's side leaves too little.
+    func fitsOrScrolls() -> some View { ViewThatFits(in: .vertical) { self; ScrollView { self } } }
     func page() -> some View { background(Palette.black.ignoresSafeArea()) }
     /// Glass for controls that float over content, where the system has it.
     @ViewBuilder func floating(_ radius: CGFloat = 28) -> some View {
@@ -76,18 +80,30 @@ struct SectionTitle: View {
     var body: some View { Text(text).style(.heading).accessibilityAddTraits(.isHeader).frame(maxWidth: .infinity, alignment: .leading) }
 }
 
+/// Side by side, or stacked once the text is so large that neighbours would break each other's words.
+struct Row<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var spacing: CGFloat = Space.s
+    @ViewBuilder let content: Content
+    var body: some View {
+        (size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))) { content }
+    }
+}
+
 struct StatTile: View {
+    @Environment(\.dynamicTypeSize) private var size
     let label: LocalizedStringKey, value: String
     var unit: String?, icon: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
+        (size.isAccessibilitySize ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.s)) : AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))) {
             HStack(spacing: Space.xs) {
                 if let icon { Image(systemName: icon).font(.caption).foregroundStyle(Palette.yellow).accessibilityHidden(true) }
                 Text(label).style(.caption, Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
             }
+            if size.isAccessibilitySize { Spacer(minLength: 0) }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value).font(.metric(24, .title2)).foregroundStyle(Palette.text).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
-                if let unit { Text(unit).style(.caption, Palette.muted) }
+                if let unit { Text(unit).style(.caption, Palette.muted).lineLimit(1) }
             }
         }
         .card(padding: Space.m).accessibilityElement(children: .combine)

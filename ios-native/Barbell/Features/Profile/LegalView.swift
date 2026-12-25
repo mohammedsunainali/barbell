@@ -41,7 +41,7 @@ struct LegalView: View {
                 if page.isDraft { Text("Draft. Not yet approved for release.").style(.callout, Palette.yellow) }
                 ForEach(page.items, id: \.0) { h, t in VStack(alignment: .leading, spacing: Space.xs) { Text(h).style(.headline).accessibilityAddTraits(.isHeader); Text(t).style(.body, Palette.secondary) } }
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(Space.page)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(Space.page).column()
         }
         .page().navigationTitle(page.title).navigationBarTitleDisplayMode(.inline)
     }
