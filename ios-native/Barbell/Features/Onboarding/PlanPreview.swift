@@ -49,9 +49,7 @@ struct PlanPreviewStep: View {
         Task {
             defer { isSaving = false }
             do {
-                try await store.save(plan: plan, replaceWeek: replace)
-                store.update { $0.personalization = profile; $0.applyEquipment(profile.equipment ?? []); $0.onboarding.complete = true; $0.onboarding.step = OnboardingStep.plan.rawValue }
-                await store.alerts.syncReminders(store.state)
+                try await store.adopt(plan, profile: profile, replaceWeek: replace)
                 accepted(plan)
             } catch { failure = error.localizedDescription }
         }

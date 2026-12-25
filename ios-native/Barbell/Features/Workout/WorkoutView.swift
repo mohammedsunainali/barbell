@@ -78,7 +78,7 @@ struct WorkoutView: View {
         case .detail(let id): NavigationStack { ExerciseDetailView(id: id).toolbar { ToolbarItem(placement: .cancellationAction) { DismissButton() } } }
         case .overview: WorkoutOverview()
         case .plates(let w, let id): PlateSheet(total: w, exercise: id).presentationDetents([.medium])
-        case .coach: NavigationStack { CoachView().toolbar { ToolbarItem(placement: .cancellationAction) { DismissButton() } } }
+        case .coach: NavigationStack { CoachView().modifier(Routes()).toolbar { ToolbarItem(placement: .cancellationAction) { DismissButton() } } }
         }
     }
 }

@@ -95,6 +95,10 @@ public actor DiskStore {
         }
         try write(JSONEncoder().encode(a), active, previous: "active.previous.json")
     }
+    /// The conversation with the coach. Losing it costs nothing, so a damaged file is simply dropped.
+    public func loadCoach() -> [CoachMessage] { decode([CoachMessage].self, file("coach.json")) ?? [] }
+    public func save(coach m: [CoachMessage]) throws { try write(JSONEncoder().encode(m), file("coach.json"), previous: "coach.previous.json") }
+
     /// A copy to come back to, made before an import or a reset replaces everything.
     @discardableResult public func keepCopy(_ s: Snapshot, reason: String) throws -> URL {
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)

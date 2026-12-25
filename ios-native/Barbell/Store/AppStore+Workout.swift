@@ -11,6 +11,14 @@ extension AppStore {
         isWorkoutOpen = true
         feedback.play(.commit)
     }
+    /// A one-off session that belongs to no routine. Weights still come from what was lifted before.
+    func start(_ s: PlannedSession) {
+        guard active == nil else { isWorkoutOpen = true; return }
+        let entries = state.entries(for: Routine(id: "", name: s.name, emoji: s.emoji, ex: s.ex))
+        setActive(ActiveWorkout(d: Day.today.iso, start: (Date().timeIntervalSince1970 * 1000).rounded(), routineIds: [], name: s.name, bw: state.bodyweight.last { $0.d == Day.today.iso }?.w, entries: entries))
+        isWorkoutOpen = true
+        feedback.play(.commit)
+    }
     /// Logging a workout that already happened: the same screen, pointed at another day.
     func startPast(_ routineIds: [String], day: Day, at time: Date, minutes: Double) {
         guard active == nil else { return }

@@ -25,6 +25,7 @@ final class AppStore {
     @ObservationIgnored let alerts: RestAlerts
     @ObservationIgnored let live: LiveActivityService
     @ObservationIgnored let feedback = Feedback()
+    let coach = CoachChat()
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var stateChanged = false
@@ -115,7 +116,7 @@ final class AppStore {
         await flush()
         try await disk.erase()
         alerts.cancelRest(); live.end()
-        state = AppState(); active = nil; library = ExerciseLibrary(); isWorkoutOpen = false; summary = nil; tab = .home; origin = .fresh
+        state = AppState(); active = nil; library = ExerciseLibrary(); isWorkoutOpen = false; summary = nil; tab = .home; origin = .fresh; coach.forget()
         await alerts.syncReminders(state)
     }
     func snapshotData() throws -> Data { try Backup.data(Snapshot(state: state, active: active)) }
@@ -128,6 +129,12 @@ final class AppStore {
         guard await flush() else { throw BackupError(message: saveFailure ?? "The phone could not save your plan.") }
         let written = await disk.load().snapshot.state
         guard plan.sessions.allSatisfy({ s in written.routine(plan.routineID(s.key))?.ex.count == s.ex.count }) else { throw BackupError(message: "The plan was not saved completely.") }
+    }
+    /// Saves a plan together with the answers it was made from.
+    func adopt(_ plan: TrainingPlan, profile: Profile, replaceWeek: Bool) async throws {
+        try await save(plan: plan, replaceWeek: replaceWeek)
+        update { $0.personalization = profile; $0.applyEquipment(profile.equipment ?? []); $0.onboarding.complete = true; $0.onboarding.step = OnboardingStep.plan.rawValue }
+        await alerts.syncReminders(state)
     }
 }
 

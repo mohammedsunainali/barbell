@@ -24,7 +24,7 @@ struct HomeView: View {
             }
             .page().modifier(Routes())
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { BrandMark() }
+                BrandItem()
                 ToolbarItem(placement: .primaryAction) { Button("Coach", systemImage: "sparkles") { path.append(.coach) }.accessibilityIdentifier("coach") }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -58,6 +58,13 @@ enum HomeSheet: Identifiable, Hashable {
     var id: Self { self }
 }
 
+/// The mark is not a button, so it does not sit on glass like one.
+private struct BrandItem: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(iOS 26, *) { ToolbarItem(placement: .topBarLeading) { BrandMark() }.sharedBackgroundVisibility(.hidden) }
+        else { ToolbarItem(placement: .topBarLeading) { BrandMark() } }
+    }
+}
 struct BrandMark: View {
     var body: some View {
         HStack(spacing: Space.s) { Image(.brandIcon).resizable().scaledToFit().frame(width: 28, height: 28); Text("BARBELL").font(.custom("Poppins-Bold", fixedSize: 16)).foregroundStyle(Palette.text) }

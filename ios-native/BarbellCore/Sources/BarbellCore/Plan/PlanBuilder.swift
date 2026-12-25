@@ -172,6 +172,24 @@ public struct PlanBuilder {
         return PlannedSession(key: key, name: shape.name, emoji: shape.icon, minutes: PlanTime.minutes(ex), ex: ex)
     }
 
+    /// One session on its own, for a request like "30 minutes of chest with dumbbells". Nil when what is
+    /// allowed leaves fewer than two exercises.
+    func session(_ slots: [Slot], name: String, icon: String, profile: Profile, minutes: Int) -> PlannedSession? {
+        var q = input(profile); q.minutes = min(120, max(10, minutes))
+        var ex: [ExerciseConfig] = [], taken = Set<String>()
+        for round in 0..<3 {
+            for slot in slots {
+                guard let row = candidates(slot, q, [:]).first(where: { !taken.contains($0.id) }) else { continue }
+                let c = config(row, main: slot.isMain && round == 0, q)
+                if PlanTime.minutes(ex + [c]) > q.minutes || ex.count >= 10 { continue }
+                ex.append(c); taken.insert(c.id)
+            }
+        }
+        for i in ex.indices where ex[i].mode == .reps && (ex[i].sets ?? 0) < 4 { ex[i].sets! += 1; if PlanTime.minutes(ex) > q.minutes { ex[i].sets! -= 1 } }
+        guard ex.count >= 2 else { return nil }
+        return PlannedSession(key: "once", name: name, emoji: icon, minutes: PlanTime.minutes(ex), ex: ex)
+    }
+
     public func build(_ profile: Profile, weekStart: Int = 1) -> Result<TrainingPlan, PlanError> {
         let q = input(profile), shape = week(q)
         var used: [String: Int] = [:], seen: [String: Int] = [:]
