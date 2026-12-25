@@ -97,4 +97,9 @@ import Testing
         a.editSet(entry: 0, set: 0) { $0.w = 30 }; a.toggleSet(entry: 0, set: 0); a.toggleSet(entry: 0, set: 0)
         #expect(a.active?.entries[0].sets[0].done == false && a.active?.entries[0].sets[0].w == 30)
     }
+
+    @Test func licencesShipWithTheirFullText() {
+        let text = LegalPage.licences.items.map { $0.1 }.joined()
+        #expect(text.contains("Permission is hereby granted, free of charge")); #expect(text.contains("THE SOFTWARE IS PROVIDED")); #expect(text.contains("SIL OPEN FONT LICENSE Version 1.1"))
+    }
 }

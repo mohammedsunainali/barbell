@@ -6,6 +6,8 @@ enum LegalPage: String, CaseIterable, Identifiable, Hashable {
     case privacy, terms, licences
     var id: String { rawValue }
     var title: LocalizedStringKey { switch self { case .privacy: "Privacy"; case .terms: "Terms"; case .licences: "Licences" } }
+    /// Both licences ask for their full text to travel with the app.
+    private static func file(_ name: String) -> String { Bundle.main.url(forResource: name, withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
     var isDraft: Bool { self != .licences }
     var items: [(String, String)] {
         switch self {
@@ -26,9 +28,11 @@ enum LegalPage: String, CaseIterable, Identifiable, Hashable {
         ]
         case .licences: [
             ("BARBELL", "Based on openGym by Duarte Santos. GNU Affero General Public License v3 or later, with an app store exception."),
-            ("Exercise names and instructions", "hasaneyldrm/exercises-dataset, MIT License. The text originates from ExerciseDB."),
-            ("Body diagram", "MuscleMap by Melih Colpan, MIT License."),
+            ("Exercise names and instructions", "hasaneyldrm/exercises-dataset, MIT License. Copyright (c) 2026 Hasan Emir Yıldırım. The text originates from ExerciseDB."),
+            ("Body diagram", "MuscleMap, MIT License. Copyright (c) 2026 Melih Colpan. Changed for BARBELL: converted to data, with smaller muscle parts left out."),
             ("Typeface", "Poppins by the Poppins Project Authors, SIL Open Font License 1.1."),
+            ("MIT License", Self.file("MIT")),
+            ("SIL Open Font License", Self.file("Poppins-OFL")),
         ]
         }
     }
