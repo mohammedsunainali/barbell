@@ -85,3 +85,13 @@ writeFileSync(new URL('body.json', out), JSON.stringify(Object.fromEntries(Objec
   Object.fromEntries(Object.entries(sides).map(([side, { vb, p }]) => [side, { box: vb.split(' ').map(Number),
     parts: Object.fromEntries(Object.entries(p).map(([k, list]) => [k, list.map(simple)])) }]))]))))
 console.log(library.length, 'exercises,', Object.values(steps).filter(s => s.length).length, 'with instructions')
+
+// Names other apps use → our exercise ids, straight from the web importer's own tables.
+{
+  const { readFileSync, writeFileSync } = await import('node:fs')
+  const { HEVY_TITLE_MAP } = await import('../../frontend/src/lib/hevy-id-map.js')
+  const src = readFileSync(new URL('../../frontend/src/lib/import-csv.js', import.meta.url), 'utf8')
+  const aliases = new Function('return ' + /const ALIAS_EX = (\{[\s\S]*?\n\})/.exec(src)[1])()
+  writeFileSync(new URL('../BarbellCore/Sources/BarbellCore/Resources/import-names.json', import.meta.url), JSON.stringify({ aliases, hevy: HEVY_TITLE_MAP }))
+  console.log('import names', Object.keys(aliases).length, Object.keys(HEVY_TITLE_MAP).length)
+}

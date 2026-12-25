@@ -6,6 +6,7 @@ public struct Snapshot: Sendable, Equatable {
 }
 public struct BackupError: Error, LocalizedError, Equatable, Sendable {
     public let message: String
+    public init(message: String) { self.message = message }
     public var errorDescription: String? { message }
 }
 
