@@ -7,11 +7,11 @@
 | C. Design and accessibility | **PARTIAL** | Audits pass; no VoiceOver session by a person |
 | D. Security and privacy | **PASS** for the code | Legal texts are drafts |
 | E. Legal and licences | **BLOCKED** | Three questions in the licence audit |
-| F. Build and distribution | **BLOCKED** | Unsigned archive succeeds; signing needs the owner |
+| F. Build and distribution | **PARTIAL** | On TestFlight, no testers yet; not submitted for review |
 
 ## Owner
 - [x] Bundle identifier: `com.mohammedsunainali.barbell`. People coming from the Capacitor app move their data with a backup file.
-- [ ] Choose the Apple Developer team and signing.
+- [x] Choose the Apple Developer team and signing.
 - [ ] Get answers to the three licence questions.
 - [ ] Approve Privacy and Terms, and publish both with a support address.
 - [ ] Have a qualified trainer review the plan rules and the 26 coach notes.

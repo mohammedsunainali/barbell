@@ -1,6 +1,6 @@
 # Test report
 
-25 December 2026. Xcode 27.3. **All results are from simulators; no physical iPhone was used.**
+25 December 2026. Xcode 27.3. **All results are from simulators; on a physical iPhone the app was only installed and opened.**
 
 | Suite | Result |
 |---|---|
@@ -44,4 +44,4 @@ These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen s
 | The first start after an install could lose the tests' launch options, so a test met an empty app | Tooling only. The tests now make one start first; passed twice on a fresh install |
 
 ## Not tested
-Physical iPhone, launch time and battery on a device, iOS 18, a person using VoiceOver, TestFlight.
+A full workout, launch time and battery on a physical iPhone (the app was only installed and opened on an iPhone 14, iOS 27.2.1), iOS 18, a person using VoiceOver, the TestFlight build.
