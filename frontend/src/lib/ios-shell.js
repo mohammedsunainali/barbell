@@ -30,6 +30,9 @@ export const haptic = p => call('haptic', { kind: hapticKind(p) })
 // makes prefers-color-scheme in the page report the phone's setting again.
 export const setAppearance = theme => call('setAppearance', { theme: theme === 'light' || theme === 'system' ? theme : 'dark' })
 
+// The first real frame is on screen: the native launch screen, still covering the page, can go.
+export const shellReady = () => call('ready')
+
 /* ---------- rest over, phone locked ---------- */
 export const REST_ALERT_ID = 900   // clear of the reminder ids in mobile.js (100–106, 1000+)
 

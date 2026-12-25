@@ -18,6 +18,7 @@
 		AA0000000000000000000002 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* SceneDelegate.swift */; };
 		AA0100000000000000000002 /* PrintPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000001 /* PrintPlugin.swift */; };
 		AA0200000000000000000002 /* ShellPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200000000000000000001 /* ShellPlugin.swift */; };
+		AA0300000000000000000002 /* BarbellViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0300000000000000000001 /* BarbellViewController.swift */; };
 		AA0100000000000000000004 /* PrintPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000003 /* PrintPlugin.m */; };
 		AA0200000000000000000004 /* ShellPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0200000000000000000003 /* ShellPlugin.m */; };
 		BB0100000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000001 /* PrivacyInfo.xcprivacy */; };
@@ -36,6 +37,7 @@
 		AA0000000000000000000001 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		AA0100000000000000000001 /* PrintPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintPlugin.swift; sourceTree = "<group>"; };
 		AA0200000000000000000001 /* ShellPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellPlugin.swift; sourceTree = "<group>"; };
+		AA0300000000000000000001 /* BarbellViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarbellViewController.swift; sourceTree = "<group>"; };
 		AA0100000000000000000003 /* PrintPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PrintPlugin.m; sourceTree = "<group>"; };
 		AA0200000000000000000003 /* ShellPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShellPlugin.m; sourceTree = "<group>"; };
 		AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_App.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -90,6 +92,7 @@
 				AA0000000000000000000001 /* SceneDelegate.swift */,
 				AA0100000000000000000001 /* PrintPlugin.swift */,
 				AA0200000000000000000001 /* ShellPlugin.swift */,
+				AA0300000000000000000001 /* BarbellViewController.swift */,
 				AA0100000000000000000003 /* PrintPlugin.m */,
 				AA0200000000000000000003 /* ShellPlugin.m */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -232,6 +235,7 @@
 				AA0000000000000000000002 /* SceneDelegate.swift in Sources */,
 				AA0100000000000000000002 /* PrintPlugin.swift in Sources */,
 				AA0200000000000000000002 /* ShellPlugin.swift in Sources */,
+				AA0300000000000000000002 /* BarbellViewController.swift in Sources */,
 				AA0100000000000000000004 /* PrintPlugin.m in Sources */,
 				AA0200000000000000000004 /* ShellPlugin.m in Sources */,
 			);

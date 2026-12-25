@@ -8,6 +8,7 @@ import UIKit
  * - setAppearance: the app has its own theme setting, but the status bar, the keyboard and system
  *   sheets follow the phone's. A dark app on a light phone had a black clock on a black screen.
  * - haptic: WebKit has no navigator.vibrate.
+ * - ready: the page has drawn its first frame; the launch screen can go (BarbellViewController).
  */
 @objc(ShellPlugin)
 public class ShellPlugin: CAPPlugin {
@@ -31,6 +32,13 @@ public class ShellPlugin: CAPPlugin {
             self?.bridge?.webView?.backgroundColor = background
             self?.bridge?.webView?.scrollView.backgroundColor = background
             controller.setNeedsStatusBarAppearanceUpdate()
+            call.resolve()
+        }
+    }
+
+    @objc func ready(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            (self?.bridge?.viewController as? BarbellViewController)?.uncover()
             call.resolve()
         }
     }

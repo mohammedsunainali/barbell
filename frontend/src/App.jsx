@@ -9,7 +9,7 @@ import { setPlayOnSilent } from './lib/sound.js'
 import { setNav } from './lib/nav.js'
 import { initBackButton } from './lib/back.js'
 import { useWakeLock } from './lib/wakelock.js'
-import { setAppearance } from './lib/ios-shell.js'
+import { setAppearance, shellReady } from './lib/ios-shell.js'
 import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
@@ -129,6 +129,9 @@ function Shell() {
   }, [loc.pathname, navType])
   // bound to the workout, not to the route — checking Stats mid-session keeps the screen on
   useWakeLock(!!S.active && S.keepAwake !== false)
+
+  // Two frames: the first commits what `ready` rendered, the second is after it has painted.
+  useEffect(() => { if (ready) requestAnimationFrame(() => requestAnimationFrame(shellReady)) }, [ready])
 
   const authed = user || isGuest
   if (!ready && !authed) return (
