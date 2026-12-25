@@ -1,0 +1,46 @@
+# Test report
+
+25 December 2026. Xcode 27.3. **All results are from simulators; no physical iPhone was used.**
+
+| Suite | Result |
+|---|---|
+| Training engine and coach (Swift) | 63 of 63 |
+| App storage and migration | 11 of 11 |
+| Web app | 1,715 of 1,715, and it builds |
+| Server | 200 of 200 |
+| MCP | 58 of 58 |
+
+## Screen tests
+| Device | Passed |
+|---|---|
+| iPhone 17 Pro Max, iOS 26.5 | All tours, units, erase, landscape, coach (3), first launch to first workout, workout with the app killed |
+| iPhone 18 Pro, iOS 27.2 | Onboarding (3), accessibility audits |
+| iPhone 17e, iOS 26.5 | Workout changes, coach, workout audit |
+| iPhone Duo, iOS 27.2 | Closed: onboarding, tabs. Half open: progress and profile, workout. Open: workout, tabs |
+
+These ran during the day on successive builds, not all on the last commit.
+
+## Checked by hand
+- Update from the Capacitor app: 7 of 7 workouts, 2 of 2 routines and 2 of 2 weigh-ins arrived; the old file was unchanged.
+- Live Activity on the Lock Screen: rest countdown, and "Skip rest" saved without opening the app.
+- Reduce Motion: onboarding and a workout passed.
+- Memory after launch: 41 MB.
+
+## Coach
+| Measure | Tuned examples | Unseen examples | Limit in the tests |
+|---|---|---|---|
+| Understands the request | 98.5% | 85.2% | at least 80% |
+| Catches health and safety messages | 35 of 35 | 32 of 35 | at most 10% missed |
+| False safety alarms | 0 of 100 | 1 of 100 | at most 5% |
+| Finds the right note | 19 of 20 | 18 of 20 | at most 25% wrong |
+
+These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen safety messages were caught; that was measured before the last small rule changes.
+
+## Known issues
+| Issue | Effect |
+|---|---|
+| Xcode sometimes reports "test runner hung before establishing connection" when runs follow each other closely | Tooling only. No test had started. A rerun passes |
+| On the 17 Pro Max simulator, tests wait 60 s at a time after typing a weight | Tooling only. No animation of the app was running and CPU use was 0.1% |
+
+## Not tested
+Physical iPhone, launch time and battery on a device, iOS 18, a person using VoiceOver, TestFlight.
