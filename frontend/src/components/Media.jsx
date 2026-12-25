@@ -2,7 +2,24 @@ import { useState } from 'react'
 import { imgSrc, gifSrc } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
+import { LOCAL_ONLY } from '../lib/product.js'
+import { MUSCLE_NAME, musclesOf } from '../lib/muscles.js'
+import BodyMap from './BodyMap.jsx'
 import Icon from './Icon.jsx'
+
+// The consumer iPhone build ships no exercise photos or animations: their licence does not cover
+// it, and it makes no network requests. It draws what it does have the rights to — the body
+// diagram, with the muscles this movement trains — and leaves the how-to to the written steps.
+// Original illustrations can take this component's place later without touching a caller.
+const PART_ICON = { 'upper legs': 'legs', 'lower legs': 'legs', waist: 'abs', back: 'pullup', cardio: 'figureRun', 'upper arms': 'arm', 'lower arms': 'arm' }
+function ExerciseArt({ ex, id, small }) {
+  const body = useStore(s => s.S.body)
+  const load = musclesOf(ex)
+  if (!Object.keys(load).length) return null
+  return <div className={'exart' + (small ? ' small' : '')} id={id} role="img" aria-label={t('Muscles worked') + ': ' + Object.keys(load).map(m => t(MUSCLE_NAME[m] || m)).join(', ')}>
+    <BodyMap load={load} body={body} />
+  </div>
+}
 
 // Big autoplaying animation; tap toggles to the still frame. `compact` shrinks it (superset cards).
 // Custom exercises have no media — the animation stays blank by design (issue #11).
@@ -21,6 +38,7 @@ export default function Media({ ex, id, compact, minimizable }) {
   const [failed, setFailed] = useState(null)
   const gifSize = useStore(s => s.S.gifSize)
   const update = useStore(s => s.update)
+  if (LOCAL_ONLY) return <ExerciseArt ex={ex} id={id} small={compact || minimizable} />
   if (!ex.gif) return null
   if (minimizable && gifSize === 'off') return null
   const mini = minimizable && gifSize === 'mini'
@@ -51,6 +69,7 @@ export default function Media({ ex, id, compact, minimizable }) {
 }
 
 export function Thumb({ ex }) {
+  if (LOCAL_ONLY) return <div className="thumb thumb-x"><Icon name={PART_ICON[ex.bp] || 'figureStrength'} /></div>
   if (!ex.img) return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>
   return <img className="thumb" loading="lazy" decoding="async" draggable={false} src={imgSrc(ex)} alt="" />
 }

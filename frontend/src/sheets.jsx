@@ -21,6 +21,7 @@ import BodyMap from './components/BodyMap.jsx'
 import MuscleExplorer from './components/MuscleExplorer.jsx'
 import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
+import { LOCAL_ONLY } from './lib/product.js'
 import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import-hevy.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan, planPrintHTML } from './lib/plan-share.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
@@ -354,6 +355,7 @@ export function importFromApp(file, onDone) {
 // picks workouts and/or weigh-ins before anything is merged.
 
 export function importFromHevy() {
+  if (LOCAL_ONLY) return   // needs the network and a third-party key
   ui().openSheet(close => <HevyImportSheet close={close} />)
 }
 

@@ -180,6 +180,22 @@ export function onAppActive(cb) {
   }).catch(() => {})
 }
 
+// "Reset everything" on the local-only build: the files this app wrote beside the state mirror —
+// the pairing and Coach files of older versions, a set-aside damaged copy, automatic backups and
+// exports still waiting in the cache. The state file itself is rewritten empty by the caller.
+export async function nativeWipe() {
+  try {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem')
+    for (const directory of [Directory.Data, Directory.Cache]) {
+      const { files } = await Filesystem.readdir({ path: '', directory }).catch(() => ({ files: [] }))
+      for (const f of files) {
+        const name = f.name || f
+        if (/^opengym-.*\.json$|^barbell-.*\.json$/.test(name) && name !== FILE) await Filesystem.deleteFile({ path: name, directory }).catch(() => {})
+      }
+    }
+  } catch (e) { /* not a native shell */ }
+}
+
 // WKWebView can't do blob-URL downloads, so the backup goes out through the OS share sheet
 // (Files, AirDrop, mail, …) from a temp file instead.
 export async function shareExport(json, filename) {

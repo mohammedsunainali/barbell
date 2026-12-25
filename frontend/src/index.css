@@ -782,6 +782,9 @@ body.chips-dragging *{cursor:inherit}
 .exmedia.mini img{height:84px}
 /* both the animation and the still failed to load: a neutral tile instead of the browser's
    broken-image glyph; same heights as the picture so the card does not jump. tap retries. */
+.exart{background:var(--surface);border-radius:var(--r-lg);padding:12px;margin-bottom:12px;display:flex;justify-content:center}
+.exart .bm-v{max-height:240px}
+.exart.small .bm-v{max-height:120px}
 .exmedia.broken{background:var(--surface-2)}
 .exmedia-x{width:100%;height:320px;display:flex;align-items:center;justify-content:center;color:var(--label-3);font-size:34px}
 .exmedia.compact .exmedia-x{height:120px}
