@@ -4,6 +4,7 @@ import { beep, vibrate } from '../lib/sound.js'
 import { api } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
 import { deviceId } from '../lib/push.js'
+import { scheduleRestAlert, cancelRestAlert } from '../lib/ios-shell.js'
 import { useStore } from './useStore.js'
 
 // Fire-and-forget: lets the server push a "rest over" alert if this tab gets suspended
@@ -12,6 +13,9 @@ import { useStore } from './useStore.js'
 // alert the phone in the gym was waiting for, because the server held one timer per account.
 const pushRestTimer = sec => { if (useStore.getState().user) api('/api/push/rest-timer', { method: 'POST', body: JSON.stringify({ seconds: sec, deviceId: deviceId() }) }).catch(() => {}) }
 const cancelPushRestTimer = () => { if (useStore.getState().user) api('/api/push/rest-timer/cancel', { method: 'POST', body: JSON.stringify({ deviceId: deviceId() }) }).catch(() => {}) }
+
+// The iPhone app has no server push to lean on, so the phone itself is told when the rest ends.
+const alertRestAt = endsAt => { const S = useStore.getState().S; if (S.restAlert !== false) scheduleRestAlert(endsAt, S.sound) }
 
 const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window
 
@@ -95,6 +99,7 @@ export const useUI = create((set, get) => ({
     const endsAt = Date.now() + sec * 1000
     set({ timer: { left: sec, total: sec, endsAt, forIdx } })
     pushRestTimer(sec)
+    alertRestAt(endsAt)
     timerTick = () => {
       const tm = get().timer
       if (!tm) return
@@ -129,6 +134,7 @@ export const useUI = create((set, get) => ({
     if (left <= 0) { get().stopRest(); return }
     set({ timer: { ...tm, left, total: tm.total + sec, endsAt: tm.endsAt + sec * 1000 } })
     pushRestTimer(left)
+    alertRestAt(tm.endsAt + sec * 1000)
   },
   // The active list changed shape (an exercise removed or inserted at `at`): keep the rest
   // pointing at the same exercise. Returns nothing; the caller decides whether to stop instead.
@@ -140,7 +146,7 @@ export const useUI = create((set, get) => ({
   stopRest() {
     if (timerInt) clearInterval(timerInt); timerInt = null
     if (timerTick) document.removeEventListener('visibilitychange', timerTick); timerTick = null
-    if (get().timer) cancelPushRestTimer()
+    if (get().timer) { cancelPushRestTimer(); cancelRestAlert() }
     set({ timer: null })
   },
 

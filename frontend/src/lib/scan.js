@@ -1,14 +1,19 @@
 // Capturing a gym check-in code (see views/CheckIn.jsx). Three ways in:
 //   1. type it            — no plugin, handled entirely in the view
 //   2. import a photo      — importCodeFromImage(file): decode a picture the user already has
-//   3. scan with camera    — scanCode(): live camera via ML Kit's own scanner UI (app build);
-//                            in a browser the view opens components/CameraScan.jsx instead
+//   3. scan with camera    — scanCode(): live camera via ML Kit's own scanner UI (Android app);
+//                            in a browser and in the iPhone app the view opens
+//                            components/CameraScan.jsx instead
 //
-// The app build (MOBILE) decodes with @capacitor-mlkit/barcode-scanning (Apache-2.0, see
+// The Android build decodes with @capacitor-mlkit/barcode-scanning (Apache-2.0, see
 // NOTICE.md), dynamic-imported so it never lands in the web bundle. In a browser — the PWA on a
 // phone is the common case — photo import goes through lib/scan-web.js (BarcodeDetector where the
 // browser has one, jsQR otherwise). scanCode() itself is app-only: ML Kit brings its own camera
 // UI, the browser path is a React sheet and lives with the view.
+//
+// The iPhone app takes the browser path too. ML Kit on iOS is 50 MB of Google binaries that report
+// usage to Google and do not run in the simulator on an Apple Silicon Mac, for reading a QR code
+// the WebView can already read. capacitor.config.json leaves the plugin out of the iOS build.
 //
 // What comes back is a normalized { value, fmt } (or null when the user cancels / nothing was
 // found). `value` is the code's machine-readable content; `fmt` is a lower-cased symbology token
@@ -16,6 +21,7 @@
 // read many barcode kinds but only redraw QR, so a non-QR code is reported and refused there, not
 // silently stored.
 import { MOBILE } from './mobile.js'
+import { isIOS } from './ios-shell.js'
 import { normalizeFmt } from './qr.js'
 
 // A found barcode from either path → our stored shape. mlkit gives rawValue (machine-readable,
@@ -28,7 +34,7 @@ function toCode(barcode) {
 }
 
 // Live camera scan. On Android this opens Google's own full-screen scanner UI (no camera view we
-// have to host); on iOS the plugin's native scanner. Returns the first barcode found, or null if
+// have to host). Not used on iOS. Returns the first barcode found, or null if
 // the user backed out without scanning. Throws if scanning isn't supported or permission is hard-
 // denied so the caller can explain why.
 export async function scanCode() {
@@ -51,7 +57,7 @@ export async function scanCode() {
 // path, decode, then delete the temp file. Returns the first barcode, or null if none was found.
 export async function importCodeFromImage(file) {
   if (!file) return null
-  if (!MOBILE) return (await import('./scan-web.js')).importCodeFromImageWeb(file)
+  if (!MOBILE || isIOS()) return (await import('./scan-web.js')).importCodeFromImageWeb(file)
   const { BarcodeScanner } = await import('@capacitor-mlkit/barcode-scanning')
   const { Filesystem, Directory } = await import('@capacitor/filesystem')
 

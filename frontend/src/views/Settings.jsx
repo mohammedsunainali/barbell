@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { convertStateUnit } from '../lib/units.js'
+import { readBackup } from '../lib/backup.js'
 import { useUI } from '../store/useUI.js'
 import { ACCENTS, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY } from '../lib/format.js'
 import { effortOf } from '../lib/history.js'
@@ -10,6 +11,7 @@ import { unlock, playOnSilentSupported } from '../lib/sound.js'
 import { api, webauthnOK, passkeyLogin, passkeyRegister, IS_ANDROID } from '../lib/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
+import { isIOS, allowRestAlert } from '../lib/ios-shell.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
 import { MOBILE, isAndroid, shareExport, syncReminder } from '../lib/mobile.js'
@@ -136,9 +138,8 @@ export default function Settings() {
     const rd = new FileReader()
     rd.onload = () => {
       try {
-        const data = JSON.parse(rd.result)
-        if (!data.workouts || !data.routines) throw new Error('not a Barbell backup')
-        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(Object.assign(JSON.parse(JSON.stringify(DEF)), data), true); toast(t('Backup imported')) } })
+        const data = readBackup(rd.result, DEF)
+        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(data, true); toast(t('Backup imported')) } })
       } catch (e) { toast(t('Import failed: {0}', e.message)) }
     }
     rd.readAsText(f)
@@ -550,6 +551,11 @@ function MobileReminderCard({ S, update, toast }) {
     }
     setReminder({ on })
   }
+  const toggleRest = async () => {
+    const on = S.restAlert === false
+    if (on && !(await allowRestAlert())) { toast(t('Could not change notification settings')); return }
+    update(s => { s.restAlert = on })
+  }
   return (
     <Section title={t('Notifications')}
       footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') : null}>
@@ -560,6 +566,11 @@ function MobileReminderCard({ S, update, toast }) {
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => setReminder({ time: e.target.value })} />
+        </Row>
+      )}
+      {isIOS() && (
+        <Row icon="bell" iconTint="var(--red)" title={t('Rest timer')} subtitle={t('Rest-timer alerts, even if Barbell is closed.')}>
+          <Switch checked={S.restAlert !== false} onChange={toggleRest} />
         </Row>
       )}
     </Section>
