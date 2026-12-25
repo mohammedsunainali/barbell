@@ -7,6 +7,7 @@ import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { guestAllowed } from '../lib/guest.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, syncReminder, writeAutoBackup } from '../lib/mobile.js'
 import { mergeStates, localExtras } from '../lib/sync-merge.js'
+import { needsOnboarding } from '../lib/onboarding.js'
 import { loadRemote, chooseLocal, forgetRemote, connect } from '../lib/remote.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
 import { LOCAL_ONLY } from '../lib/product.js'
@@ -30,7 +31,7 @@ export const DEF = {
   personalization: { displayName: '', goals: [], gender: null, dob: null, heightCm: null,
     healthConditions: [], lifestyle: null, experience: null, environment: null,
     daysPerWeek: null, duration: null, trainingPeriod: null, trainingTime: null },
-  onboarding: { version: 3, step: 1, complete: false, legal: null, draft: null, weightAdded: false },
+  onboarding: { version: 4, step: 'welcome', complete: false },
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
   // How the active workout is laid out — 'cards' (one exercise at a time with Prev/Next),
   // 'list' (every exercise stacked and scrollable) or 'compact' (that stack stripped to just
@@ -576,7 +577,7 @@ export const useStore = create((set, get) => {
           localStorage.setItem('gym_guest', '1')
           syncReminder(get().S)
           const ob = get().S.onboarding
-          finishBoot({ needsMobileOnboarding: !ob?.complete && (!hasData(get().S) || !!ob?.legal || !!ob?.draft) })
+          finishBoot({ needsMobileOnboarding: needsOnboarding(ob, hasData(get().S)) })
           return
         }
         // A paired phone also needs its mirror before either a pull or an offline boot.
@@ -613,7 +614,7 @@ export const useStore = create((set, get) => {
         const onboarding = get().S.onboarding
         // A persisted legal acknowledgement marks a new flow already in progress. Older local
         // installs have neither it nor activity and must remain on their existing Home path.
-        finishBoot({ needsMobileOnboarding: !onboarding?.complete && ((!remote && !hasData(get().S)) || !!onboarding?.legal) })
+        finishBoot({ needsMobileOnboarding: needsOnboarding(onboarding, !!remote || hasData(get().S)) })
         return
       }
       // Demo build (GitHub Pages): no backend at all — seed once, stay in guest mode.

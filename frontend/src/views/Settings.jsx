@@ -18,7 +18,7 @@ import { MOBILE, isAndroid, nativeWipe, shareExport, syncReminder } from '../lib
 import { LOCAL_ONLY } from '../lib/product.js'
 import { LocalPrivacy, LocalTerms, LocalLicenses } from './LegalLocal.jsx'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
-import { ConnectSheet, TermsReader, PrivacyReader } from './MobileOnboarding.jsx'
+import { ConnectSheet, TermsReader, PrivacyReader } from './ServerConnect.jsx'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, menuSheet, askAddDeviceData } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'

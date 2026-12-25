@@ -50,7 +50,7 @@ vi.mock('../lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn
 vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
 vi.mock('../lib/mobile.js', () => ({ MOBILE: false, isAndroid: () => Promise.resolve(false), shareExport: vi.fn(), syncReminder: vi.fn() }))
 vi.mock('../lib/coach-api.js', () => ({ forgetCoach: (...a) => mocks.forgetCoach(...a) }))
-vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
+vi.mock('./ServerConnect.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: vi.fn(),
@@ -122,7 +122,7 @@ describe('Settings — reset everything', () => {
     mocks.api.mockRejectedValueOnce(new Error('offline'))
     mount()
     const dialog = openDialog()
-    await act(async () => { dialog.onConfirm(); await Promise.resolve() })
+    await act(async () => { dialog.onConfirm(); await vi.dynamicImportSettled(); await Promise.resolve() })
     expect(serverForgetCalls()).toHaveLength(1)
     expect(mocks.replaceState).toHaveBeenCalledTimes(1)
     expect(mocks.toast).toHaveBeenCalledWith('All data reset')

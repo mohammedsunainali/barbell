@@ -70,6 +70,7 @@ function Shell() {
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
   const isGuest = useStore(s => s.isGuest())
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
+  const building = loc.pathname === '/plan/new'   // the plan builder owns the whole screen, like first run
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
   useEffect(() => { applyPrefs(S.theme, S.accent) }, [S.theme, S.accent])
@@ -147,7 +148,7 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
-      <div id="app" className={`vfade${needsMobileOnboarding ? ' onboarding-mode' : ''}`} key={loc.pathname}>
+      <div id="app" className={`vfade${needsMobileOnboarding || building ? ' onboarding-mode' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
           {!LOCAL_ONLY && authed && !needsMobileOnboarding && <SyncBanner />}
           {!LOCAL_ONLY && !authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
@@ -157,6 +158,7 @@ function Shell() {
                   catch-all redirect below. */}
               {S.checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
               <Route path="/plan" element={<Plan />} />
+              <Route path="/plan/new" element={<MobileOnboarding rebuild />} />
               <Route path="/plan/r/:id" element={<RoutineEdit />} />
               <Route path="/workout" element={<Workout />} />
               <Route path="/stats" element={<Stats />} />
@@ -180,7 +182,7 @@ function Shell() {
         </ErrorBoundary>
       </div>
       {/* The chat owns the bottom of the screen: its composer sits where the tabs would be. */}
-      {!needsMobileOnboarding && loc.pathname !== '/coach' && <TabBar onStart={startFlow} />}
+      {!needsMobileOnboarding && !building && loc.pathname !== '/coach' && <TabBar onStart={startFlow} />}
       <RestTimer />
       <Modals />
       <Toast />

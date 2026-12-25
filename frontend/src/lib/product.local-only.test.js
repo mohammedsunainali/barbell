@@ -40,7 +40,7 @@ describe('local-only start', () => {
     expect(store.getState().S.workouts).toHaveLength(1)
   })
   it('an unfinished onboarding is offered again, even once the plan is saved', async () => {
-    files.state = { _ts: 5, workouts: [], routines: [{ id: 'g', ex: [] }], bodyweight: [], onboarding: { version: 4, step: 'ready', draft: {}, complete: false } }
+    files.state = { _ts: 5, workouts: [], routines: [{ id: 'g', ex: [] }], bodyweight: [], onboarding: { version: 4, step: 'plan', startedAt: 1, complete: false } }
     expect((await start()).getState().needsMobileOnboarding).toBe(true)
   })
 })
