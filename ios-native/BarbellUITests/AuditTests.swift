@@ -24,6 +24,6 @@ import XCTest
     func testWorkoutAudit() throws {
         launch(seed: "history"); tap("start-workout"); XCTAssertTrue(self["complete-set"].waitForExistence(timeout: 8)); try audit("workout"); tap("complete-set"); try audit("resting"); app.terminate()
         launch(seed: "history"); tap("coach"); try audit("coach"); app.terminate()
-        launch(seed: "history"); tab("Workout"); tap("library"); try audit("library"); app.cells.firstMatch.tap(); try audit("exercise"); report()
+        launch(seed: "history"); tab("Workout"); tap("library"); try audit("library"); app.staticTexts["3/4 Sit-Up"].firstMatch.tap(); see("How to do it"); try audit("exercise"); report()
     }
 }

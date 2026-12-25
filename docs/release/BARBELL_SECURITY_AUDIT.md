@@ -9,7 +9,7 @@
 | Sandboxed build scripts | On |
 | Imported files | Size limit, validated before anything is replaced, previous data kept |
 | Coach | Cannot change data itself. Each change is a proposal, checked, then applied by the person |
-| Test launch options | Not found in the Release archive |
+| Test launch options | Compiled only into debug builds (`#if DEBUG`) |
 
 ## Good to know
 - Training data is protected by the iPhone's standard file protection, not by separate encryption.

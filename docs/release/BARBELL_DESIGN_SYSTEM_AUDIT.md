@@ -21,7 +21,7 @@ Tokens: `ios-native/Shared/` (colours) and `Barbell/Design/Theme.swift` (type, s
 | Black on yellow | 16.85 |
 
 ## Accessibility
-- Apple's audit runs on 11 screens. It fails the test when a labelled button is too small. All pass.
-- The same audit also reports contrast and text-size warnings. The colour pairs above were calculated and pass; the set numbers and exercise circles deliberately keep a fixed size.
+- Apple's audit runs on 13 screen states. It fails the test when a labelled button is too small. All pass.
+- The same audit also reports contrast and text-size warnings. The colour pairs above were calculated and pass; the set numbers and exercise circles keep a fixed size, and so do the step numbers in an exercise. Text passing under the translucent bars is also reported.
 - Checked at accessibility-extra-large text: onboarding, workout and the tabs. Coach, Progress and Profile were not checked by eye at that size.
 - **Not done:** a full session with VoiceOver by a person.

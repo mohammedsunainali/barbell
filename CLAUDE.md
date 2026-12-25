@@ -14,6 +14,8 @@ License: AGPL-3.0-or-later.
 ```
 frontend/  React 19 + Vite app (src/views, src/components, src/store, src/lib). Builds to static files.
            android/ + ios/ are the Capacitor shells for the standalone mobile app (docs/MOBILE.md).
+ios-native/ the native SwiftUI iPhone app (BarbellCore = pure engine with tests, Barbell = screens). Shares no code
+           with frontend/; training rules are checked against the web engine. See docs/release/.
 api/       backend — server.js (Node, no framework), deps: @simplewebauthn/server, web-push.
 web/       multi-stage Dockerfile (builds frontend → nginx) + nginx.conf.template (serves app, proxies /api).
 mcp/       optional MCP server — read-only stdio bridge exposing a user's workouts/1RM/muscle
