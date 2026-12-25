@@ -5,7 +5,7 @@ BARBELL is now a native SwiftUI iPhone app. It is complete enough to test on a p
 - **Code:** `ios-native/` on branch `feat/native-ios`. Nothing is pushed, merged or uploaded.
 - **Web app:** kept and passing all its tests.
 - **Open it:** `ios-native/Barbell.xcodeproj` in Xcode 27, choose an iPhone simulator, Run.
-- **On your iPhone:** choose your team under Signing & Capabilities for both Barbell and BarbellWidgets. Xcode may ask for another bundle identifier.
+- **On your iPhone:** choose your team under Signing & Capabilities for both Barbell and BarbellWidgets.
 
 ## Differences from the brief
 | Brief | Built | Why |
@@ -18,7 +18,7 @@ BARBELL is now a native SwiftUI iPhone app. It is complete enough to test on a p
 
 ## Next
 1. Run it on your iPhone.
-2. Decide the bundle identifier and team.
+2. Create the app record in App Store Connect.
 3. Take the three licence questions to a lawyer.
 
 Details: `BARBELL_RELEASE_CHECKLIST.md`.

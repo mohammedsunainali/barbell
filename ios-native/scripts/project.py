@@ -3,7 +3,7 @@
 here; run this again only to change targets or build settings."""
 import hashlib, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-ID = "ch.duartesantos.opengym"   # inherited from the Capacitor app so its data carries over; see docs/release
+ID = "com.mohammedsunainali.barbell"   # a separate app from the Capacitor one, so that app's data moves over by backup; see docs/release
 def u(name): return hashlib.md5(name.encode()).hexdigest()[:24].upper()
 def q(v): return '"' + str(v).replace('\\', '\\\\').replace('"', '\\"') + '"'
 objs = []

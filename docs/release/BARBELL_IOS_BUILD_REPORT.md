@@ -7,7 +7,7 @@
 | Architectures | `arm64`, `arm64e` |
 | Version | 1.0 (1) |
 | Minimum system | iOS 18.0 |
-| Bundle identifier | `ch.duartesantos.opengym`, inherited; ownership not confirmed |
+| Bundle identifier | `com.mohammedsunainali.barbell`, chosen by the owner; the widget adds `.widgets` |
 | Signed build, TestFlight | Not made; needs the owner |
 
 ## Fixed

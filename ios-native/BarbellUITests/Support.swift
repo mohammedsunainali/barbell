@@ -4,6 +4,8 @@ import XCTest
 class BarbellUITestCase: XCTestCase {
     @MainActor lazy var app = XCUIApplication()
     override func setUpWithError() throws { continueAfterFailure = false }
+    /// The first start after an install can lose its launch arguments, and the app then opens its normal, empty storage. That start is spent here.
+    override class func setUp() { super.setUp(); MainActor.assumeIsolated { let a = XCUIApplication(); a.launch(); a.terminate() } }
 
     @MainActor func launch(seed: String? = nil, fresh: Bool = true, extra: [String] = []) {
         app.launchArguments = ["-storage", name.filter(\.isLetter)] + (fresh ? ["-fresh"] : []) + (seed.map { ["-seed", $0] } ?? []) + extra

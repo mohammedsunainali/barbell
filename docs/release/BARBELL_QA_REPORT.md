@@ -21,7 +21,7 @@
 These ran during the day on successive builds, not all on the last commit.
 
 ## Checked by hand
-- Update from the Capacitor app: 7 of 7 workouts, 2 of 2 routines and 2 of 2 weigh-ins arrived; the old file was unchanged.
+- Update from the Capacitor app: 7 of 7 workouts, 2 of 2 routines and 2 of 2 weigh-ins arrived; the old file was unchanged. Tested while both apps shared an identifier.
 - Live Activity on the Lock Screen: rest countdown, and "Skip rest" saved without opening the app.
 - Reduce Motion: onboarding and a workout passed.
 - Memory after launch: 41 MB.
@@ -41,6 +41,7 @@ These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen s
 |---|---|
 | Xcode sometimes reports "test runner hung before establishing connection" when runs follow each other closely | Tooling only. No test had started. A rerun passes |
 | On the 17 Pro Max simulator, tests wait 60 s at a time after typing a weight | Tooling only. No animation of the app was running and CPU use was 0.1% |
+| The first start after an install could lose the tests' launch options, so a test met an empty app | Tooling only. The tests now make one start first; passed twice on a fresh install |
 
 ## Not tested
 Physical iPhone, launch time and battery on a device, iOS 18, a person using VoiceOver, TestFlight.

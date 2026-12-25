@@ -10,7 +10,7 @@
 | F. Build and distribution | **BLOCKED** | Unsigned archive succeeds; signing needs the owner |
 
 ## Owner
-- [ ] Decide the bundle identifier. A new one means existing users cannot be moved automatically.
+- [x] Bundle identifier: `com.mohammedsunainali.barbell`. People coming from the Capacitor app move their data with a backup file.
 - [ ] Choose the Apple Developer team and signing.
 - [ ] Get answers to the three licence questions.
 - [ ] Approve Privacy and Terms, and publish both with a support address.
