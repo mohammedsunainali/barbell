@@ -20,7 +20,7 @@ struct EngineTests {
     @Test func weightGoesUpAfterACleanSession() {
         var s = state()
         let first = train(&s, "2026-12-01")
-        #expect(first.weightRecords == [bench, curl]); #expect(first.workout.vol == 60 * 15 + 200); #expect(first.workout.duration == 3600)
+        #expect(first.weightRecords == [bench, curl]); #expect(first.workout.vol! == 60.0 * 15 + 200); #expect(first.workout.duration == 3600)
         let a = s.session(routineIds: ["a"], day: Day("2026-12-03")!)
         #expect(a.entries[0].sets.allSatisfy { $0.w == 62.5 && !$0.done })
         #expect(a.entries[0].plan?.reason == "Every rep last time — 2.5 kg more.")

@@ -16,6 +16,9 @@ final class Disk {
 
 func sample() -> AppState { GoldenTests.cases.first { $0.state.workouts.count > 3 }!.state }
 
+/// Equal as saved. Rows also carry an identity for the screen, which is new on every load.
+func same(_ a: AppState, _ b: AppState) -> Bool { GoldenTests.diff(GoldenTests.json(a), GoldenTests.json(b)).isEmpty }
+
 struct StorageTests {
     @Test func firstLaunchIsEmpty() async {
         let d = Disk(), l = await d.store().load()
@@ -28,7 +31,7 @@ struct StorageTests {
         a.rest = RestTimer(startedAt: Date(timeIntervalSince1970: 1_800_000_000), seconds: 90)
         try await store.save(s); try await store.save(active: a)
         let l = await d.store().load()   // a new process
-        #expect(l.origin == .saved); #expect(l.snapshot.state == s)
+        #expect(l.origin == .saved); #expect(same(l.snapshot.state, s))
         #expect(GoldenTests.json(l.snapshot.active!) == GoldenTests.json(a))
         #expect(l.snapshot.active?.rest?.total == 90)
         try await store.save(active: nil)
@@ -42,7 +45,7 @@ struct StorageTests {
         try await store.save(newer)
         d.damage("state.json")
         let l = await d.store().load()
-        #expect(l.origin == .recovered); #expect(l.snapshot.state == s)
+        #expect(l.origin == .recovered); #expect(same(l.snapshot.state, s))
         #expect(d.files().contains { $0.hasPrefix("damaged-") }, "the damaged file is kept")
     }
     @Test func whenNothingCanBeReadItSaysSoAndKeepsTheFiles() async throws {
@@ -59,7 +62,7 @@ struct StorageTests {
         let old = try Backup.data(Snapshot(state: s, active: a))
         try old.write(to: d.legacy)
         let l = await d.store().load()
-        #expect(l.origin == .migrated); #expect(l.snapshot.state == s); #expect(l.snapshot.active?.id == a.id)
+        #expect(l.origin == .migrated); #expect(same(l.snapshot.state, s)); #expect(l.snapshot.active?.id == a.id)
         #expect(try Data(contentsOf: d.legacy) == old, "the old file is not touched")
         #expect(await d.store().load().origin == .saved, "and it happens once")
     }
@@ -89,7 +92,7 @@ struct BackupTests {
         for c in GoldenTests.cases.prefix(20) {
             let a = c.state.session(routineIds: c.state.routines.map(\.id))
             let back = try Backup.read(Backup.data(Snapshot(state: c.state, active: a)))
-            #expect(back.state == c.state); #expect(back.active?.entries.count == a.entries.count)
+            #expect(same(back.state, c.state)); #expect(back.active?.entries.count == a.entries.count)
         }
     }
     @Test func unknownFieldsAreCarriedAlong() throws {
