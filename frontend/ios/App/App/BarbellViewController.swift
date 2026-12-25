@@ -34,13 +34,13 @@ class BarbellViewController: CAPBridgeViewController {
     })();
     """
 
-    override func capacitorDidLoad() {
-        guard let controller = webView?.configuration.userContentController else { return }
-        // User scripts run in the order they were added, and the bridge has already added its own.
-        let bridgeScripts = controller.userScripts
-        controller.removeAllUserScripts()
-        controller.addUserScript(WKUserScript(source: Self.answerPluginQueries, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        bridgeScripts.forEach(controller.addUserScript)
+    // Capacitor calls this with the content controller already in the configuration and before it
+    // adds its own user scripts, so ours is first in line. (Do not reorder them afterwards:
+    // `userScripts` is a live view, and re-adding while reading it never ends.)
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.answerPluginQueries, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        return super.webView(with: frame, configuration: configuration)
     }
 
     override func viewDidLoad() {

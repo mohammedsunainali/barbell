@@ -220,10 +220,11 @@ function configFor(row, main, q) {
   if (q.level === 0) { bottom = Math.max(8, bottom); top = Math.max(10, top) }
   // No load to add, so the range is wide enough to grow into.
   if (bodyweight) [bottom, top] = [[8, 12], [10, 15], [12, 20]][q.level]
+  const short = q.minutes <= 20   // little time goes to more exercises, not to long rests
   const per = x.side ? 2 : 1   // the app stores both sides together
   return {
-    id, sets: main && q.level > 0 ? 3 : 2, reps: top * per, repsMin: bottom * per, weight: 0, mode: 'reps',
-    prog: 'double', restSec: main ? rest : aRest, ...(bodyweight ? { bodyweight: true } : {}), ...(x.side ? { side: true } : {})
+    id, sets: main && q.level > 0 && !short ? 3 : 2, reps: top * per, repsMin: bottom * per, weight: 0, mode: 'reps',
+    prog: 'double', restSec: Math.min(main ? rest : aRest, short ? 60 : Infinity), ...(bodyweight ? { bodyweight: true } : {}), ...(x.side ? { side: true } : {})
   }
 }
 
