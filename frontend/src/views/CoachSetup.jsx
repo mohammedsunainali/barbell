@@ -19,7 +19,7 @@ import { CATEGORY_TEXT } from '../lib/coach.js'
 import { getApiKey, setApiKey, clearApiKey } from '../lib/coach-secrets.js'
 import { HTTP_PROVIDERS, HTTP_PROVIDER_IDS, baseUrlFor, validateBaseUrl } from '../../../api/coach/core/providers.js'
 import { DATA_CATEGORIES } from '../../../api/coach/core/categories.js'
-import { ConnectSheet } from './MobileOnboarding.jsx'
+import { ConnectSheet } from './ServerConnect.jsx'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, Button, TextField } from '../components/ui.jsx'
 
@@ -165,7 +165,7 @@ export default function CoachSetup() {
 
       {step >= 0 && <div className="card">
         {STEPS.map((s, i) => <div key={s} className="row" style={{ gap: 8, padding: '3px 0', opacity: i > step ? .4 : 1 }}>
-          <span style={{ color: i < step || step === 2 ? 'var(--green)' : i === step ? 'var(--acc)' : 'var(--dim)' }}><Icon name={i < step || step === 2 ? 'check' : 'timer'} /></span>
+          <span style={{ color: i < step || step === 2 ? 'var(--green)' : i === step ? 'var(--acc-text)' : 'var(--dim)' }}><Icon name={i < step || step === 2 ? 'check' : 'timer'} /></span>
           <span className="small">{t(s)}</span>
         </div>)}
       </div>}

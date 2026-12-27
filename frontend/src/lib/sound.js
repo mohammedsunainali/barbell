@@ -19,6 +19,8 @@
 // The context is suspended again a second after the last tone: an idle context otherwise keeps
 // rendering silence for the rest of the page, and under 'playback' keeps the phone's audio
 // session busy. (Suspending does NOT hand the phone back to a paused music app — see 1.)
+import { isIOS, haptic } from './ios-shell.js'
+
 let audioCtx = null
 let idleTm = null
 let idleAt = 0
@@ -87,4 +89,7 @@ export function setPlayOnSilent(on) {
 }
 
 
-export function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { /* */ } }
+export function vibrate(p) {
+  if (isIOS()) { haptic(p); return }
+  try { navigator.vibrate && navigator.vibrate(p) } catch (e) { /* */ }
+}

@@ -7,8 +7,10 @@ import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { guestAllowed } from '../lib/guest.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, syncReminder, writeAutoBackup } from '../lib/mobile.js'
 import { mergeStates, localExtras } from '../lib/sync-merge.js'
+import { needsOnboarding } from '../lib/onboarding.js'
 import { loadRemote, chooseLocal, forgetRemote, connect } from '../lib/remote.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
+import { LOCAL_ONLY } from '../lib/product.js'
 
 import { WC_DEFAULT } from '../lib/workout-controls.js'
 
@@ -24,6 +26,12 @@ export const DEF = {
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, timerFlash: false, keepAwake: true, lang: 'en',
   theme: 'dark', accent: 'gold', body: 'male', targetW: null,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
+  // Personalisation is deliberately separate from Coach intake. Sensitive answers stay in
+  // the local/synchronised profile and are never included in Coach's payload allowlist.
+  personalization: { displayName: '', goals: [], gender: null, dob: null, heightCm: null,
+    healthConditions: [], lifestyle: null, experience: null, environment: null,
+    daysPerWeek: null, duration: null, trainingPeriod: null, trainingTime: null },
+  onboarding: { version: 4, step: 'welcome', complete: false },
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
   // How the active workout is laid out — 'cards' (one exercise at a time with Prev/Next),
   // 'list' (every exercise stacked and scrollable) or 'compact' (that stack stripped to just
@@ -201,7 +209,7 @@ export const useStore = create((set, get) => {
   window.addEventListener('pageshow', e => { if (e.persisted) checkRev() })
   window.addEventListener('online', () => checkRev(true))   // also retries a push that failed offline
   onAppActive(() => checkRev())
-  schedulePoll()
+  if (!LOCAL_ONLY) schedulePoll()
 
   // Both copies changed: keep both sides' entries, let the newer copy decide the rest
   // (lib/sync-merge.js), and remember the server's revision so the push that follows is
@@ -316,7 +324,7 @@ export const useStore = create((set, get) => {
 
   return {
     S: (() => { const s = loadState(); registerCustom(s.customEx); return s })(),
-    user: (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })(),
+    user: LOCAL_ONLY ? null : (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })(),
     ready: false,
     // Server sync as the banner sees it (components/SyncBanner.jsx). Only meaningful signed in.
     sync: { offline: false, pending: localStorage.getItem('gym_dirty') === '1', lastSynced: 0 },
@@ -500,7 +508,7 @@ export const useStore = create((set, get) => {
     // asks again.
     async chooseLocalMode() {
       await chooseLocal()
-      set({ needsMobileOnboarding: false })
+      set({ needsMobileOnboarding: !get().S.onboarding?.complete })
     },
     // Redeems the pairing code shown in the browser (Settings → "Pair the mobile app") and
     // switches this device over to that account, same as signing in on the web does.
@@ -548,13 +556,29 @@ export const useStore = create((set, get) => {
       // case it behaves exactly like the signed-in web flow below, straight from here.
       if (MOBILE) {
         const remote = await loadRemote()
-        set({ coachLocal: coachDeviceSettings(await loadCoachDevice()) })
+        if (!LOCAL_ONLY) set({ coachLocal: coachDeviceSettings(await loadCoachDevice()) })
         const saved = await nativeLoad()
         const S = get().S
         if (saved && (saved._ts || 0) >= (S._ts || 0)) {
           persist(Object.assign(clone(DEF), saved), false, false)
         } else if (hasData(S)) {
           nativeSave(S)   // first run after an update from a file-less version: seed the mirror
+        }
+        // The consumer iPhone app has no server mode. A phone that was paired before updating keeps
+        // the copy it already holds — the same document the server had at the last sync, plus
+        // anything not yet sent — and stops being paired. Nothing is asked of the server and
+        // nothing on it changes; `leftServer` makes Home say so once.
+        if (LOCAL_ONLY) {
+          if (remote?.mode === 'remote') {
+            await chooseLocal()
+            for (const k of ['gym_user', 'gym_owner', 'gym_dirty', SYNC_KEY]) localStorage.removeItem(k)
+            get().update(s => { s.leftServer = true })
+          }
+          localStorage.setItem('gym_guest', '1')
+          syncReminder(get().S)
+          const ob = get().S.onboarding
+          finishBoot({ needsMobileOnboarding: needsOnboarding(ob, hasData(get().S)) })
+          return
         }
         // A paired phone also needs its mirror before either a pull or an offline boot.
         // If WebView metadata was evicted, conservatively merge the recovered copy on
@@ -586,7 +610,11 @@ export const useStore = create((set, get) => {
         // Only a genuinely first launch — nothing chosen yet and nothing to lose either — offers
         // the choice. Picking local (even with no data yet) persists that choice below and this
         // never asks again.
-        finishBoot({ needsMobileOnboarding: !remote && !hasData(get().S) })
+        // Existing installs retain their data and never get sent through a new first-run flow.
+        const onboarding = get().S.onboarding
+        // A persisted legal acknowledgement marks a new flow already in progress. Older local
+        // installs have neither it nor activity and must remain on their existing Home path.
+        finishBoot({ needsMobileOnboarding: needsOnboarding(onboarding, !!remote || hasData(get().S)) })
         return
       }
       // Demo build (GitHub Pages): no backend at all — seed once, stay in guest mode.

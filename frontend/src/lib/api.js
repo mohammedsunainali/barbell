@@ -1,4 +1,9 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
+import { LOCAL_ONLY } from './product.js'
+
+// The consumer iPhone build has no server. A call that gets here anyway is a bug, and must fail
+// before it becomes a request.
+const offlineBuild = () => { if (LOCAL_ONLY) throw new Error('This build does not use the network') }
 export const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
 export const IS_ANDROID = /Android/.test(navigator.userAgent)
 export const BIO = IS_APPLE ? 'Face ID / Touch ID' : IS_ANDROID ? 'fingerprint or face unlock' : 'your fingerprint, face or PIN'
@@ -34,6 +39,7 @@ export function appBase(loc = typeof location !== 'undefined' ? location : null)
 }
 
 export async function api(path, opts) {
+  offlineBuild()
   const headers = Object.assign({ 'Content-Type': 'application/json' }, opts && opts.headers)
   if (remoteToken) headers.Authorization = 'Bearer ' + remoteToken
   // A paired phone has an absolute base of its own; everyone else is relative to where the app
@@ -49,6 +55,7 @@ export async function api(path, opts) {
 // Bootstraps the connection itself: the base isn't configured yet (that's what this call decides),
 // so it talks straight to the server the user typed in, no Authorization header.
 export async function pairRedeem(serverBase, code) {
+  offlineBuild()
   const r = await fetch(serverBase + '/api/pair/redeem', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code })
   })

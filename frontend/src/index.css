@@ -52,6 +52,11 @@
   --on-acc:#000000;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
+  /* The accent (and the status yellow) as TEXT, icons, rings and chart lines. On the dark
+     surfaces the accent itself is readable; the light theme swaps in a darker shade below.
+     Fills — buttons, chips, progress — keep --acc with --on-acc on top. */
+  --acc-text: var(--acc);
+  --yellow-text: var(--yellow);
 
   /* geometry */
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:16px; --r-card:12px;
@@ -65,6 +70,23 @@
   --sab:env(safe-area-inset-bottom,0px);
   --sat:env(safe-area-inset-top,0px);
 }
+
+.legal-reader section{margin-top:20px}.legal-reader h2{font-size:17px;margin:0 0 6px}.legal-reader section p{margin:0;color:var(--label-2);font-size:15px;line-height:1.6}.legal-note{color:var(--yellow-text);font-size:13px;margin:6px 0 0}
+.legal-reader{min-height:70vh;display:flex;flex-direction:column}.legal-reader h1{font-size:1.5rem}.legal-reader pre{white-space:pre-wrap;font:400 15px/1.6 Poppins;color:var(--label-2);overflow:auto;flex:1}.legal-reader .btn{margin-top:12px}
+.home-brand{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:12px}.home-brand span{flex:1;font-weight:600;font-size:14px;letter-spacing:.18em}
+.home-hero{margin-bottom:20px}.home-hero h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:anywhere}.home-hero p{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--label-2)}
+.home-next{padding:20px;margin-bottom:12px}.home-next.is-active,.home-next.is-planned{border:1px solid var(--acc)}
+.home-next-top{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:var(--acc-text)}.home-next-top small{font-size:13px;font-weight:400;color:var(--label-2)}
+.home-next-main{display:flex;align-items:center;gap:16px;margin:16px 0 20px}.home-next-main>div{min-width:0}.home-next h2{font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;text-transform:none;color:var(--label);overflow-wrap:anywhere}.home-next p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--label-2)}
+.home-next-ico{flex:none;width:64px;height:64px;border-radius:var(--r);display:grid;place-items:center;font-size:32px;background:var(--surface-2);color:var(--acc-text)}
+.home-next .btn{min-height:52px;font-size:17px;font-weight:600}
+.home-next-alt{display:flex;justify-content:space-between;margin-top:8px}.home-next-alt button{border:0;background:none;padding:0;min-height:44px;font:500 15px/1 inherit;font-family:inherit;color:var(--label-2)}
+.home-ex{list-style:none;margin:4px 0 0;padding:0}.home-ex li{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;border-top:1px solid var(--sep);font-size:15px;line-height:1.35}.home-ex i{font-style:normal;color:var(--label-2);white-space:nowrap}
+.home-extra{margin-bottom:24px}
+.home-tiles{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:24px}.home-tiles button{border:0;border-left:1px solid var(--sep);background:none;color:var(--label);font-family:inherit;text-align:left;padding:4px 0 4px 16px;min-height:56px}.home-tiles button:first-child{border:0;padding-left:0}.home-tiles b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}.home-tiles small{font-size:13px;color:var(--label-2)}
+.home-week{margin-bottom:24px}.home-week h2{margin:0;font-size:18px;text-transform:none;color:var(--label)}.home-week .iconbtn{background:none}
+.home-week .wday .num{width:36px;height:36px;margin:6px auto 0;border-radius:50%;display:grid;place-items:center;border:1px solid transparent;font-size:16px;box-sizing:border-box}.home-week .wday.plan .num{border-color:var(--label-3)}.home-week .wday.ovr .num{border-color:var(--orange)}.home-week .wday.today .num{border-color:var(--acc);background:none;color:var(--label);font-weight:600}.home-week .wday.done .num{background:var(--acc);border-color:var(--acc);color:#000}
+.home-notice b{font-size:16px;font-weight:600}.home-notice p{margin:6px 0 12px;font-size:15px;line-height:1.5;color:var(--label-2)}
 
 :root[data-theme="light"] {
   --bg:        #f2f2f7;
@@ -86,6 +108,7 @@
   --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
   --acc-2:#248a3d;
   --on-acc:#ffffff;
+  --yellow-text:#7c6300;
 }
 
 /* accents — Apple's system colours, so a recolour never looks off-system */
@@ -110,6 +133,18 @@
 :root[data-theme="light"][data-accent="violet"],
 :root[data-theme="light"][data-accent="pink"],
 :root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
+/* The same accents as text on light surfaces. The brand yellow on white is 1.21:1; each shade
+   here is its accent darkened until it clears 4.5:1 (AA) on white, --bg and --surface-2, with
+   and without the --acc-soft tint behind it. index.contrast.test.js holds them to that. */
+:root[data-theme="light"]                       { --acc-text:#716900 }
+:root[data-theme="light"][data-accent="lime"]   { --acc-text:#1d7032 }
+:root[data-theme="light"][data-accent="sky"]    { --acc-text:#005abb }
+:root[data-theme="light"][data-accent="orange"] { --acc-text:#905400 }
+:root[data-theme="light"][data-accent="violet"] { --acc-text:#833da6 }
+:root[data-theme="light"][data-accent="pink"]   { --acc-text:#b01f3b }
+:root[data-theme="light"][data-accent="red"]    { --acc-text:#af2821 }
+:root[data-theme="light"][data-accent="teal"]   { --acc-text:#1d6a78 }
+:root[data-theme="light"][data-accent="gold"]   { --acc-text:#716900 }
 
 /* ---------------------------------------------------------------- reset -- */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -129,9 +164,9 @@ body{
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;letter-spacing:inherit}
 input,select,textarea{font:inherit;color:var(--label);letter-spacing:inherit}
 img{max-width:100%}
-a{color:var(--acc);text-decoration:none}
+a{color:var(--acc-text);text-decoration:none}
 :focus{outline:none}
-:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2.5px solid var(--acc-text);outline-offset:2px;border-radius:6px}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
@@ -157,7 +192,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 .muted{color:var(--label-2)} .dim{color:var(--label-3)}
 .small{font-size:13px;line-height:1.38}
-.accent{color:var(--acc)}
+.accent{color:var(--acc-text)}
 .capitalize{text-transform:capitalize}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
@@ -171,6 +206,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
   padding:calc(var(--sat) + 8px) var(--pad) calc(88px + var(--sab));
   max-width:560px;margin:0 auto;
 }
+#app.onboarding-mode{padding:0;max-width:none;min-height:100dvh;overflow:hidden}
 /* Keep the last workout controls clear of the mobile overlays without adding a second
    screenful of blank scroll space. The stacked rest timer needs the larger reserve. */
 body.resting #app{padding-bottom:calc(206px + var(--sab))}
@@ -219,7 +255,7 @@ body.resting #app{padding-bottom:calc(206px + var(--sab))}
 .iconbtn,.chip,.seg button,.helpbtn{position:relative}
 .iconbtn::before,.chip::before,.seg button::before,.helpbtn::before{content:'';position:absolute;inset:-6px}
 .seg button::before{inset:-6px 0}
-.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-text)}
 .iconbtn:disabled{opacity:.32}
 
 h4.sec{
@@ -294,7 +330,7 @@ h4.sec{
 .lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;max-width:55%;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
-.lrow-k{color:var(--acc);font-size:17px;flex:none;--icon-stroke:2.4}
+.lrow-k{color:var(--acc-text);font-size:17px;flex:none;--icon-stroke:2.4}
 .lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
 /* The Stats exercise name gets its own line so long names cannot run into the title.
    Two columns only — label/value on the left, chevron on the right — so this is for rows
@@ -328,9 +364,9 @@ h4.sec{
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
 .btn.primary:active{background:var(--acc-2)}
-.btn.tinted{background:var(--acc-soft);color:var(--acc)}
+.btn.tinted{background:var(--acc-soft);color:var(--acc-text)}
 .btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-text);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
@@ -364,7 +400,7 @@ h4.sec{
    fade on the <svg> instead of in the stroke colour flattens the icon first and
    fades it as one shape — and it does that for every icon, not just this one. */
 #tabbar button .icn{font-size:25px;--icon-stroke:1.65;color:var(--label)}
-#tabbar button.on{color:var(--acc)}
+#tabbar button.on{color:var(--acc-text)}
 #tabbar button.on .icn{--icon-stroke:2;color:inherit;opacity:1}
 #tabbar button.start{margin-top:-24px}
 #tabbar button.start .cir{
@@ -375,7 +411,7 @@ h4.sec{
 }
 #tabbar button.start:active .cir{transform:scale(.93)}
 #tabbar button.start .cir .icn{font-size:26px;--icon-stroke:2;color:inherit;opacity:1}
-#tabbar button.start span{color:var(--acc);font-weight:600}
+#tabbar button.start span{color:var(--acc-text);font-weight:600}
 /* `.cir` is itself a <span>, so the label rules above and below reach it too and
    outrank the `.cir` block — which is how the running state ended up painting an
    orange play glyph onto an orange disc. Both states restate their own colour.
@@ -458,12 +494,12 @@ h4.sec{
   color:var(--label-2);border-radius:6px;padding:3px 7px;font-size:12px;
   font-weight:500;text-transform:capitalize;
 }
-.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag.acc{background:var(--acc-soft);color:var(--acc-text)}
 /* favourite marker (issue #6): a small yellow star glued to the exercise name — distinct from
    the accent "chosen" tag at the row's end, which means "already in a routine or the log" */
-.fav-star{color:var(--yellow);font-size:12px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.fav-star{color:var(--yellow-text);font-size:12px;display:inline-block;margin-right:5px;vertical-align:-1px}
 .fav-btn{margin-top:-4px}
-.fav-btn.on{color:var(--yellow)}
+.fav-btn.on{color:var(--yellow-text)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -513,7 +549,7 @@ body.chips-dragging *{cursor:inherit}
   transition:box-shadow var(--fast);
 }
 .field::placeholder,.input::placeholder{color:var(--label-3)}
-.field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc-text)}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 .exnote{
   background:var(--surface);border-radius:var(--r);padding:13px 15px;
@@ -712,6 +748,9 @@ body.chips-dragging *{cursor:inherit}
 .exmedia.mini img{height:84px}
 /* both the animation and the still failed to load: a neutral tile instead of the browser's
    broken-image glyph; same heights as the picture so the card does not jump. tap retries. */
+.exart{background:var(--surface);border-radius:var(--r-lg);padding:12px;margin-bottom:12px;display:flex;justify-content:center}
+.exart .bm-v{max-height:240px}
+.exart.small .bm-v{max-height:120px}
 .exmedia.broken{background:var(--surface-2)}
 .exmedia-x{width:100%;height:320px;display:flex;align-items:center;justify-content:center;color:var(--label-3);font-size:34px}
 .exmedia.compact .exmedia-x{height:120px}
@@ -986,24 +1025,24 @@ body.chips-dragging *{cursor:inherit}
 .menu-list .menu-item.danger .tt,.menu-list .menu-item.danger .lrow-i{color:var(--red)}
 .menu-list .menu-item.disabled{opacity:.4;pointer-events:none}
 .menu-on{color:transparent;font-size:16px;flex:none}
-.menu-on.is-on{color:var(--acc)}
+.menu-on.is-on{color:var(--acc-text)}
 .setextra{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px 32px}
-.setextra .chip.add{display:inline-flex;align-items:center;gap:4px;color:var(--acc)}
+.setextra .chip.add{display:inline-flex;align-items:center;gap:4px;color:var(--acc-text)}
 .setextra .chip.add svg{width:13px;height:13px}
 .setextra .chip.add:disabled{opacity:.35}
 /* why the next target is what it is (issue #17) */
 .progline{
   width:100%;display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;padding:0;
-  text-align:left;font-size:13px;line-height:1.38;color:var(--acc);
+  text-align:left;font-size:13px;line-height:1.38;color:var(--acc-text);
 }
-.progline.warn{color:var(--yellow)}
+.progline.warn{color:var(--yellow-text)}
 .progline svg{flex:none;margin-top:2px}
 
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
   width:30px;height:30px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  background:var(--surface-2);color:var(--acc);font-size:14px;
+  background:var(--surface-2);color:var(--acc-text);font-size:14px;
   transition:background var(--fast),opacity var(--fast);
 }
 .setrow .setgo:disabled{opacity:.3;cursor:default}
@@ -1049,8 +1088,8 @@ body.chips-dragging *{cursor:inherit}
 #timer.rest .acts .skip{margin-left:auto;min-width:84px}
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
-#timer.working{border:var(--hair) solid var(--acc)}
-#timer.working .t{color:var(--acc)}
+#timer.working{border:var(--hair) solid var(--acc-text)}
+#timer.working .t{color:var(--acc-text)}
 #timer.working .grow{flex:1;min-width:0}
 #timer.working .lbl{
   font-size:12px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
@@ -1124,7 +1163,7 @@ body.chips-dragging *{cursor:inherit}
 }
 /* the row a working set usually lands on — the anchor the others are read against */
 .efftbl .r.on{background:var(--acc-soft)}
-.efftbl .r.on .n{color:var(--acc)}
+.efftbl .r.on .n{color:var(--acc-text)}
 .efftbl .r.on .f{color:var(--label)}
 
 /* --- glyph picker (replaces the emoji grid) --- */
@@ -1191,7 +1230,7 @@ body.chips-dragging *{cursor:inherit}
 .hm-c.l2{background:color-mix(in srgb,var(--acc) 55%,var(--surface-2))}
 .hm-c.l3{background:color-mix(in srgb,var(--acc) 78%,var(--surface-2))}
 .hm-c.l4{background:var(--acc)}
-.hm-c.today{box-shadow:0 0 0 1.5px var(--acc)}
+.hm-c.today{box-shadow:0 0 0 1.5px var(--acc-text)}
 .hm-c.future{opacity:.3}
 .hm-legend{
   display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:9px;
@@ -1261,7 +1300,7 @@ body.chips-dragging *{cursor:inherit}
 /* --- PR badge --- */
 .pr{
   display:inline-flex;align-items:center;gap:4px;
-  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);
+  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow-text);
   border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;
 }
 .pr .icn{font-size:13px}
@@ -1297,8 +1336,8 @@ body.chips-dragging *{cursor:inherit}
   font-weight:400;font-size:15px;color:var(--label);transition:background var(--fast);
 }
 .cal-d:active{background:var(--surface-2)}
-.cal-d.has{background:var(--acc-soft);color:var(--acc)}
-.cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc)}
+.cal-d.has{background:var(--acc-soft);color:var(--acc-text)}
+.cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc-text)}
 .cal-d i{width:5px;height:5px;border-radius:50%;background:transparent}
 .cal-d i.done{background:var(--acc)}
 .cal-d i.plan{background:var(--label-3)}
@@ -1315,7 +1354,7 @@ body.chips-dragging *{cursor:inherit}
 /* --- supersets --- */
 .ss-label{
   font-size:12px;font-weight:600;letter-spacing:-.004em;text-transform:none;
-  color:var(--acc);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
+  color:var(--acc-text);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
 }
 .ss-label .icn{font-size:13px}
 .item.in-ss{box-shadow:inset 3px 0 0 var(--acc)}
@@ -1348,11 +1387,11 @@ body.chips-dragging *{cursor:inherit}
   .wl-unit .ss-card{padding-left:0;padding-right:0}
 }
 .ss-hd{
-  font-size:12px;font-weight:600;color:var(--acc);margin-bottom:12px;
+  font-size:12px;font-weight:600;color:var(--acc-text);margin-bottom:12px;
   text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .ss-ex{position:relative}
-.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc);margin:14px 0 8px}
+.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc-text);margin:14px 0 8px}
 
 /* --- workout list view: every unit stacked, the current one outlined --- */
 /* minmax(0, …): a grid's default `auto` track is at least as wide as its widest content, so a set
@@ -1492,4 +1531,4 @@ body.chips-dragging *{cursor:inherit}
 .coach-cta-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .coach-cta-t b{font-size:17px;font-weight:600;letter-spacing:-.015em;color:var(--label)}
 .coach-cta-t span{font-size:13px;color:var(--label-2);line-height:1.35}
-.coach-cta-chev{color:var(--acc);font-size:15px;flex:none}
+.coach-cta-chev{color:var(--acc-text);font-size:15px;flex:none}

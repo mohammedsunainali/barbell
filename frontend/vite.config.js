@@ -51,9 +51,32 @@ const swStamp = {
 // time so no runtime fetch is involved.
 const pkgVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
+// The consumer iPhone build (lib/product.js) makes no network requests. The policy turns that from
+// an intention into something WebKit enforces: only the app's own files and Capacitor's bridge.
+const localOnlyPolicy = {
+  name: 'barbell-local-only-policy',
+  transformIndexHtml(html) {
+    if (process.env.VITE_LOCAL_ONLY !== '1') return html
+    const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+      "img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    return html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${policy}">`)
+  }
+}
+
+// …and the screens that belong to a server are not in it at all, rather than left to tree-shaking:
+// one module-level statement is enough to keep a provider list in the bundle.
+const SERVER_ONLY = /\/src\/(views\/(Login|Admin|AdminCoach|CoachChat|CoachIntake|CoachSetup)\.jsx|lib\/(coach-api|coach-local|coach-demo|coach-secrets|demoSeed)\.js)$/
+const localOnlyModules = {
+  name: 'barbell-local-only-modules',
+  enforce: 'pre',
+  load(id) {
+    if (process.env.VITE_LOCAL_ONLY === '1' && SERVER_ONLY.test(id)) return 'export default () => null'
+  }
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkgVersion) },
-  plugins: [react(), umami, swStamp],
+  plugins: [react(), umami, swStamp, localOnlyPolicy, localOnlyModules],
   base: './',
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core

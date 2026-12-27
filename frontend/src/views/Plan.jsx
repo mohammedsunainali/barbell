@@ -108,6 +108,8 @@ export default function Plan() {
         </div>}
         <Icon name="chevronRight" className="chev" /></div>)}</div> : <>
         <div className="empty"><div className="ico"><Icon name="clipboard" /></div>{t('No routines yet.')}<br />{t('Create one or load the starter plan.')}</div>
+        <Button variant="primary" onClick={() => nav('/plan/new')}>Build my plan</Button>
+        <div style={{ height: 10 }} />
         <Button icon="sparkles" onClick={starterPlanSheet}>{t('Load starter plan')}</Button>
       </>}
     </div></div>

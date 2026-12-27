@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { convertStateUnit } from '../lib/units.js'
+import { readBackup } from '../lib/backup.js'
 import { useUI } from '../store/useUI.js'
 import { ACCENTS, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY } from '../lib/format.js'
 import { effortOf } from '../lib/history.js'
@@ -10,12 +11,14 @@ import { unlock, playOnSilentSupported } from '../lib/sound.js'
 import { api, webauthnOK, passkeyLogin, passkeyRegister, IS_ANDROID } from '../lib/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
+import { isIOS, allowRestAlert } from '../lib/ios-shell.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
-import { MOBILE, isAndroid, shareExport, syncReminder } from '../lib/mobile.js'
+import { MOBILE, isAndroid, nativeWipe, shareExport, syncReminder } from '../lib/mobile.js'
+import { LOCAL_ONLY } from '../lib/product.js'
+import { LocalPrivacy, LocalTerms, LocalLicenses } from './LegalLocal.jsx'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
-import { forgetCoach } from '../lib/coach-api.js'
-import { ConnectSheet } from './MobileOnboarding.jsx'
+import { ConnectSheet, TermsReader, PrivacyReader } from './ServerConnect.jsx'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, menuSheet, askAddDeviceData } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'
@@ -56,14 +59,14 @@ export default function Settings() {
     // On iOS and the web this check is skipped and the update row never appears. isAndroid()
     // already answers false off the mobile build; the MOBILE check on top keeps the web bundle
     // from even asking (and from calling gitlab.com on every Settings visit).
-    if (!MOBILE) return
+    if (!MOBILE || LOCAL_ONLY) return
     isAndroid().then(ok => { setAndroid(ok); if (ok) checkForUpdate().then(setUpdateInfo).catch(() => {}) })
   }, [])
 
   // The same check, on demand: the automatic one is silent when it finds nothing or cannot
   // reach gitlab.com, and a person who taps "Check for updates" deserves an answer either way.
   const checkNow = async () => {
-    if (checking) return
+    if (checking || LOCAL_ONLY) return
     setChecking(true)
     try {
       const info = await checkForUpdate()
@@ -76,7 +79,7 @@ export default function Settings() {
   }
 
   const onUpdateRowClick = () => {
-    if (!updateInfo?.hasUpdate) return
+    if (LOCAL_ONLY || !updateInfo?.hasUpdate) return
     if (updateInfo.apkUrl) {
       // Start download & install
       const version = updateInfo.latestVersion
@@ -136,9 +139,8 @@ export default function Settings() {
     const rd = new FileReader()
     rd.onload = () => {
       try {
-        const data = JSON.parse(rd.result)
-        if (!data.workouts || !data.routines) throw new Error('not a Barbell backup')
-        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(Object.assign(JSON.parse(JSON.stringify(DEF)), data), true); toast(t('Backup imported')) } })
+        const data = readBackup(rd.result, DEF)
+        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(data, true); toast(t('Backup imported')) } })
       } catch (e) { toast(t('Import failed: {0}', e.message)) }
     }
     rd.readAsText(f)
@@ -173,8 +175,9 @@ export default function Settings() {
       : t('Deletes your plan, workouts and body weight on this device. This cannot be undone.'),
     confirmText: t('Delete everything'), danger: true,
     onConfirm: () => {
+      if (LOCAL_ONLY) { nativeWipe(); replaceState(JSON.parse(JSON.stringify(DEF))); useStore.setState({ needsMobileOnboarding: true }); nav('/home'); return }
       if (user) api('/api/coach/forget', { method: 'POST', body: '{}' }).catch(() => {})
-      if (coachLocal?.mode === 'byok') forgetCoach().catch(() => {})
+      if (coachLocal?.mode === 'byok') import('../lib/coach-api.js').then(m => m.forgetCoach()).catch(() => {})
       replaceState(JSON.parse(JSON.stringify(DEF)), true)
       nav('/home'); toast(t('All data reset'))
     },
@@ -199,8 +202,8 @@ export default function Settings() {
         })} />
       </> : <>
         <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
-        <Row icon="link" iconTint="var(--indigo)" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted Barbell instead.')} accessory="chevron"
-          onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} />)} />
+        {!LOCAL_ONLY && <Row icon="link" iconTint="var(--indigo)" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted Barbell instead.')} accessory="chevron"
+          onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} />)} />}
       </>) : DEMO ? <>
         <Row icon="sparkles" iconTint="var(--acc)" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser — change anything you like.')} />
         <Row icon="reset" iconTint="var(--blue)" title={t('Reset demo data')} accessory="chevron"
@@ -224,7 +227,7 @@ export default function Settings() {
     {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode — data lives only in this browser.')}</p>}
 
     {/* ---------- the Coach on a phone: through the paired server, or with the user's own key ---------- */}
-    {MOBILE && <Section title={t('AI Coach')}>
+    {MOBILE && !LOCAL_ONLY && <Section title={t('AI Coach')}>
       <Row icon="sparkles" iconTint="var(--acc)" title={t('AI Coach')} accessory="chevron"
         subtitle={coachLocal?.mode === 'server' ? t('Runs on your Barbell server') : coachLocal?.mode === 'byok' ? t('Runs on this phone with your own API key') : t('Off — choose how the Coach should run.')}
         onClick={() => nav('/coach/setup')} />
@@ -309,12 +312,12 @@ export default function Settings() {
       {/* 'full'/'mini' is also what the tap-toggle on the workout animation writes; 'off' hides
           workout media entirely (library, detail sheet and picker thumbs are unaffected).
           Legacy/unknown values read as 'full'. */}
-      <Row icon="figureRun" iconTint="var(--green)" title={t('Exercise animations')}>
+      {!LOCAL_ONLY && <Row icon="figureRun" iconTint="var(--green)" title={t('Exercise animations')}>
         <Segmented className="seg-inline"
           options={[{ value: 'full', label: t('Full') }, { value: 'mini', label: t('Small') }, { value: 'off', label: t('Hidden') }]}
           value={S.gifSize === 'mini' || S.gifSize === 'off' ? S.gifSize : 'full'}
           onChange={v => update(s => { s.gifSize = v })} />
-      </Row>
+      </Row>}
       <Row icon="bell" iconTint="var(--pink)" title={t('Sounds')}>
         {/* Turning Sounds on is a tap: unlock the audio context now so a timer that ends before
             the next set check can already sound (iOS, #152). */}
@@ -387,12 +390,12 @@ export default function Settings() {
       <Row icon="shuffle" iconTint="var(--teal)" title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy — or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />
-      <Row icon="key" iconTint="var(--teal)" title={t('Import from Hevy')}
+      {!LOCAL_ONLY && <Row icon="key" iconTint="var(--teal)" title={t('Import from Hevy')}
         subtitle={t('Pull your history with a Hevy Pro API key')}
-        accessory="chevron" onClick={importFromHevy} />
+        accessory="chevron" onClick={importFromHevy} />}
       <Row icon="upload" iconTint="var(--blue)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
       <Row icon="download" iconTint="var(--blue)" title={t('Export backup (JSON)')} accessory="chevron" onClick={doExport} />
-      {MOBILE && <Row icon="history" iconTint="var(--blue)" title={t('Auto-backup on changes')}
+      {MOBILE && !LOCAL_ONLY && <Row icon="history" iconTint="var(--blue)" title={t('Auto-backup on changes')}
         subtitle={t('Saves a dated copy to the Documents folder after finishing a workout or editing a routine — point a sync app at it, or copy it out by hand.')}>
         <Switch checked={!!S.autoBackup} onChange={v => update(s => { s.autoBackup = v })} />
       </Row>}
@@ -414,7 +417,7 @@ export default function Settings() {
         On Android the row is always there — it checks on demand and installs when a release is
         newer (checksum verified, see onUpdateRowClick). On the web the app updates with its
         server, so the row points at the APK for the phone instead. iOS has no APK: nothing. */}
-    {(!MOBILE || android) && <Section title={t('Updates')}
+    {!LOCAL_ONLY && (!MOBILE || android) && <Section title={t('Updates')}
       footer={MOBILE ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
       {MOBILE
         ? <Row icon="download" iconTint="var(--acc)"
@@ -431,12 +434,28 @@ export default function Settings() {
         telling people to look for it, and where it was not. On the phone build there is no
         address bar and no about box, so without this there is no way to tell which build you
         are running, or whether an update actually installed. */}
-    <div className="dim small" style={{ textAlign: 'center', marginTop: 4, lineHeight: 1.6 }}>
+    {LOCAL_ONLY ? <LocalAbout /> : <div className="dim small" style={{ textAlign: 'center', marginTop: 4, lineHeight: 1.6 }}>
       Barbell v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
       <a href="https://github.com/mohammedsunainali/barbell" target="_blank" rel="noopener">Barbell source</a> · exercise data: hasaneyldrm/exercises-dataset (MIT)<br />
       exercise images and animations © <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>
-    </div>
+      <br /><button className="linkbtn" onClick={() => useUI.getState().openSheet(close => <TermsReader close={close} />)}>Terms of Service</button> · <button className="linkbtn" onClick={() => useUI.getState().openSheet(close => <PrivacyReader close={close} />)}>Privacy Policy</button>
+    </div>}
   </div>
+}
+
+const REPO_URL = 'https://github.com/mohammedsunainali/barbell'
+function LocalAbout() {
+  const read = Sheet => () => useUI.getState().openSheet(close => <Sheet close={close} />)
+  return <>
+    <Section title="About">
+      <Row icon="lock" iconTint="var(--acc)" title="Privacy" accessory="chevron" onClick={read(LocalPrivacy)} />
+      <Row icon="list" iconTint="var(--grey)" title="Terms" accessory="chevron" onClick={read(LocalTerms)} />
+      <Row icon="info" iconTint="var(--blue)" title="Licences" accessory="chevron" onClick={read(LocalLicenses)} />
+      <Row icon="lightbulb" iconTint="var(--teal)" title="Support and source code" subtitle="Opens GitHub in Safari." accessory="chevron"
+        onClick={() => window.open(REPO_URL, '_blank', 'noopener')} />
+    </Section>
+    <div className="dim small" style={{ textAlign: 'center' }}>Barbell {__APP_VERSION__}</div>
+  </>
 }
 
 // The whole point is that the two scales are one judgement counted from opposite ends, and a
@@ -549,6 +568,11 @@ function MobileReminderCard({ S, update, toast }) {
     }
     setReminder({ on })
   }
+  const toggleRest = async () => {
+    const on = S.restAlert === false
+    if (on && !(await allowRestAlert())) { toast(t('Could not change notification settings')); return }
+    update(s => { s.restAlert = on })
+  }
   return (
     <Section title={t('Notifications')}
       footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') : null}>
@@ -559,6 +583,11 @@ function MobileReminderCard({ S, update, toast }) {
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => setReminder({ time: e.target.value })} />
+        </Row>
+      )}
+      {isIOS() && (
+        <Row icon="bell" iconTint="var(--red)" title={t('Rest timer')} subtitle={t('Rest-timer alerts, even if Barbell is closed.')}>
+          <Switch checked={S.restAlert !== false} onChange={toggleRest} />
         </Row>
       )}
     </Section>

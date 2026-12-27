@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
-// Home and Plan both offer the starter plan to someone who has no routines yet. Both used to
-// wire the button straight to the loader, which quietly handed the click event in as the plan
-// id and loaded nothing at all — so both entry points are pinned here.
+// Without a routine, Home leads to the plan builder (or to Plan, by hand) and Plan keeps the starter
+// chooser. Neither may create a routine as a side effect of being opened.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
@@ -10,10 +9,11 @@ import { starterPlanSheet } from '../sheets.jsx'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+const navigate = vi.fn()
+vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
+  calendarSheet: vi.fn(), menuSheet: vi.fn(), exerciseDetailSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
   dayAssignSheet: vi.fn(), planToolsSheet: vi.fn(),
 }))
 
@@ -21,6 +21,7 @@ let host, root
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   starterPlanSheet.mockClear()
+  navigate.mockClear()
   useStore.setState(s => ({ S: { ...s.S, routines: [], week: {}, active: null }, user: null }))
   host = document.createElement('div')
   document.body.appendChild(host)
@@ -33,9 +34,28 @@ afterEach(() => {
 
 const starterButton = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Load starter plan')
 
-describe.each([['Home', Home], ['Plan', Plan]])('%s empty state', (_name, View) => {
+describe('Home empty state', () => {
+  const button = text => [...host.querySelectorAll('button')].find(b => b.textContent.startsWith(text))
+  it('leads to the plan builder, or to Plan by hand, and creates nothing', () => {
+    act(() => root.render(<Home />))
+    act(() => button('Build my plan').click())
+    expect(navigate).toHaveBeenLastCalledWith('/plan/new')
+    act(() => button('Plan your workout').click())
+    expect(navigate).toHaveBeenLastCalledWith('/plan')
+    expect(starterPlanSheet).not.toHaveBeenCalled()
+    expect(useStore.getState().S.routines).toEqual([])
+  })
+  it('asks for days, not a new plan, once there are routines', () => {
+    useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [{ id: '0025' }] }] } }))
+    act(() => root.render(<Home />))
+    expect(button('Build my plan')).toBeFalsy()
+    expect(host.textContent).toContain('No days planned')
+  })
+})
+
+describe('Plan empty state', () => {
   it('opens the starter plan chooser instead of loading one plan blind', () => {
-    act(() => root.render(<View />))
+    act(() => root.render(<Plan />))
     const button = starterButton()
     expect(button).toBeTruthy()
 
@@ -45,7 +65,7 @@ describe.each([['Home', Home], ['Plan', Plan]])('%s empty state', (_name, View) 
 
   it('drops the offer once the user has routines', () => {
     useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [] }] } }))
-    act(() => root.render(<View />))
+    act(() => root.render(<Plan />))
     expect(starterButton()).toBeFalsy()
   })
 })
