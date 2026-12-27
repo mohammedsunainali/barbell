@@ -24,6 +24,7 @@ struct BarbellApp: App {
                 .environment(store)
                 .preferredColorScheme(.dark).tint(Palette.yellow)
                 .task { await store.load() }
+                .onOpenURL { url in Task { await store.open(url) } }
                 .onChange(of: phase) { _, now in
                     if now == .background { store.finishSavingInBackground() }
                     if now == .active, store.isLoaded { store.cameBack() }
@@ -42,7 +43,7 @@ struct RootView: View {
         ZStack {
             if store.isLoaded {
                 if isOnboarding || Onboarding.isNeeded(store.state) {
-                    OnboardingView { isOnboarding = false }.onAppear { isOnboarding = true }.transition(.asymmetric(insertion: .identity, removal: .opacity))
+                    OnboardingView { isOnboarding = false; store.openWaitingLink() }.onAppear { isOnboarding = true }.transition(.asymmetric(insertion: .identity, removal: .opacity))
                 } else { MainTabs().transition(.opacity) }
             }
             // The welcome screen's own mark starts where this one stands, so there this one simply goes.

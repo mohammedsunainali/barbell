@@ -13,7 +13,7 @@ enum LegalPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .privacy: [
             ("What BARBELL stores", "Your name if you give one, your goals and training preferences, your plan, your workouts, your body weight and height if you enter them, and your conversations with the coach. All of it is stored on this iPhone, inside the app."),
-            ("What leaves your iPhone", "Nothing, unless you send it yourself. BARBELL has no account, no server, no ads and no analytics, and it works without an internet connection. When you export a backup or share a workout, you choose where it goes."),
+            ("What leaves your iPhone", "Nothing, unless you send it yourself. BARBELL has no account, no server, no ads and no analytics, and it works without an internet connection. When you export a backup or share a workout, you choose where it goes. If another app on this iPhone asked for a workout, the button that sends it back passes on its times, type and sets."),
             ("The coach", "It runs on this iPhone. Where Apple Intelligence is available and turned on, BARBELL uses Apple’s on-device model to understand your words. Your messages are not sent to BARBELL or to anyone else."),
             ("iPhone backups", "If you back up your iPhone with iCloud or a computer, that backup can include BARBELL’s data, like other apps. Apple’s terms apply to it."),
             ("Notifications", "Rest alerts and training-day reminders are created on the phone. BARBELL asks before sending any."),

@@ -2,6 +2,7 @@
 
 ## Privacy
 - Nothing is collected or sent. The privacy manifest declares no tracking, no collected data and no required-reason APIs, which matches the code.
+- One workout can be passed to another app on the same iPhone, when that app asked for it and the person taps Send. What is in it: `../WORKOUT_LINK.md`.
 - App Store privacy answer: **Data Not Collected**.
 - The only permission requested is notifications.
 - Export compliance: no non-exempt encryption.

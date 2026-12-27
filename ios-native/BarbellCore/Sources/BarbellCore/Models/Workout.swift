@@ -89,11 +89,13 @@ public struct Workout: Codable, Hashable, Sendable, Identifiable {
     public var vol: Double?
     public var excludeFromProgression: Bool?
     public var note: String?
+    /// Set when another app asked for this workout.
+    public var origin: WorkoutOrigin?
 
     public init(id: String = newID(), d: String, start: Double? = nil, end: Double? = nil, name: String? = nil, entries: [Entry] = []) {
         self.id = id; self.d = d; self.start = start; self.end = end; self.name = name; self.entries = entries
     }
-    enum CodingKeys: String, CodingKey { case id, d, start, end, routineIds, routineId, name, bw, entries, prs, vol, excludeFromProgression, note }
+    enum CodingKeys: String, CodingKey { case id, d, start, end, routineIds, routineId, name, bw, entries, prs, vol, excludeFromProgression, note, origin }
     public init(from d0: Decoder) throws {
         let c = try d0.container(keyedBy: CodingKeys.self)
         guard let day = c.str(.d), Day(day) != nil else { throw DecodingError.dataCorruptedError(forKey: .d, in: c, debugDescription: "a workout has no date") }
@@ -101,7 +103,7 @@ public struct Workout: Codable, Hashable, Sendable, Identifiable {
         routineIds = c.has(.routineIds) ? c.strings(.routineIds) : nil; routineId = c.str(.routineId)
         name = c.str(.name); bw = c.num(.bw); entries = c.list(.entries)
         prs = c.has(.prs) ? c.strings(.prs) : nil; vol = c.num(.vol)
-        excludeFromProgression = c.flag(.excludeFromProgression); note = c.str(.note)
+        excludeFromProgression = c.flag(.excludeFromProgression); note = c.str(.note); origin = c.value(.origin)
     }
     /// When it happened: the start time, or the day itself for a record that never had one.
     public var time: Double { if let start, start > 0 { start } else { Day(d)?.utcMilliseconds ?? 0 } }
@@ -134,11 +136,13 @@ public struct ActiveWorkout: Codable, Hashable, Sendable, Identifiable {
     public var note: String?
     public var backfill: Backfill?
     public var rest: RestTimer?
+    /// Set when another app asked for this workout.
+    public var origin: WorkoutOrigin?
 
     public init(id: String = newID(), d: String, start: Double, routineIds: [String] = [], name: String, bw: Double? = nil, entries: [Entry]) {
         self.id = id; self.d = d; self.start = start; self.routineIds = routineIds; self.name = name; self.bw = bw; cur = 0; self.entries = entries
     }
-    enum CodingKeys: String, CodingKey { case id, d, start, routineIds, routineId, name, bw, cur, entries, note, backfill, rest }
+    enum CodingKeys: String, CodingKey { case id, d, start, routineIds, routineId, name, bw, cur, entries, note, backfill, rest, origin }
     public init(from d0: Decoder) throws {
         let c = try d0.container(keyedBy: CodingKeys.self)
         id = c.str(.id) ?? newID(); d = c.str(.d) ?? Day.today.iso
@@ -146,7 +150,7 @@ public struct ActiveWorkout: Codable, Hashable, Sendable, Identifiable {
         let ids = c.strings(.routineIds); routineIds = ids.isEmpty ? c.strings(.routineId) : ids
         name = c.str(.name) ?? "Workout"; bw = c.num(.bw); entries = c.list(.entries)
         cur = Swift.max(0, Swift.min(c.int(.cur) ?? 0, entries.count - 1))
-        note = c.str(.note); backfill = c.value(.backfill); rest = c.value(.rest)
+        note = c.str(.note); backfill = c.value(.backfill); rest = c.value(.rest); origin = c.value(.origin)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -154,6 +158,7 @@ public struct ActiveWorkout: Codable, Hashable, Sendable, Identifiable {
         try c.encode(routineIds, forKey: .routineIds); try c.encode(name, forKey: .name)
         try c.encodeIfPresent(bw, forKey: .bw); try c.encode(cur, forKey: .cur); try c.encode(entries, forKey: .entries)
         try c.encodeIfPresent(note, forKey: .note); try c.encodeIfPresent(backfill, forKey: .backfill); try c.encodeIfPresent(rest, forKey: .rest)
+        try c.encodeIfPresent(origin, forKey: .origin)
     }
     public var startDate: Date { Date(timeIntervalSince1970: start / 1000) }
 }

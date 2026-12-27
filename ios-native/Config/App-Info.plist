@@ -7,6 +7,12 @@
 	<dict><key>UIColorName</key><string>LaunchBackground</string><key>UIImageName</key><string>LaunchMark</string><key>UIImageRespectsSafeAreaInsets</key><false/></dict>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 	<key>NSSupportsLiveActivities</key><true/>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleTypeRole</key><string>Viewer</string>
+		<key>CFBundleURLName</key><string>com.mohammedsunainali.barbell.workout</string>
+		<key>CFBundleURLSchemes</key><array><string>barbell-workout</string></array>
+	</dict></array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

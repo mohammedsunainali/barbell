@@ -26,6 +26,10 @@ final class AppStore {
     @ObservationIgnored let live: LiveActivityService
     @ObservationIgnored let feedback = Feedback()
     let coach = CoachChat()
+    /// A link that came before there was a plan or a choice to do without one. It opens once onboarding is over.
+    @ObservationIgnored var waitingLink: StartLink?
+    /// Hands a link to iOS; false when no app took it. Tests put their own here.
+    @ObservationIgnored var openURL: (URL) async -> Bool = { await UIApplication.shared.open($0) }
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var stateChanged = false

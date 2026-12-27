@@ -20,6 +20,7 @@
 - [ ] First launch in airplane mode, one full workout, lock and unlock, a phone call during rest
 - [ ] Launch time, battery over an hour, haptics
 - [ ] One session with VoiceOver
+- [ ] The workout link with the real CalBuddy: cold start, a workout already running, locked phone, Send and Send again (`../WORKOUT_LINK.md`)
 
 ## Then
 - [ ] Remove the draft labels, add a link to the source
