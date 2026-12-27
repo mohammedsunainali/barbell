@@ -24,14 +24,15 @@
 ## Then
 - [x] Remove the draft labels, add a link to the source
 - [x] Signed archive 1.0 (2), uploaded and attached to version 1.0
-- [ ] Publish the source and `docs/PRIVACY.md`, then merge and tag
+- [x] Publish the source and `docs/PRIVACY.md`
+- [ ] Merge and tag
 
 ## App Store Connect
 - [x] Header, search results image, 8 iPhone and 5 iPhone Duo screenshots
 - [x] Name, subtitle, category, promotional text, description, keywords, support address, review notes
 - [x] Age rating 9+ (health and wellness topics). Free. 174 countries, not China mainland, which asks for extra filings. Manual release
-- [x] Privacy answer saved: Data Not Collected
-- [ ] Privacy policy address, then publish the privacy answer
+- [x] Privacy policy address, and the published answer: Data Not Collected
+- [ ] After the merge, change that address from `feat/native-ios` to `main` before deleting the branch
 - [ ] Copyright holder, App Review contact (name, phone, email)
 - [ ] Content rights and regulated medical device declarations
 - [ ] Check the trader details shown to people in the EU
