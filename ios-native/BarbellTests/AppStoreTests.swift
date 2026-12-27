@@ -98,6 +98,11 @@ import Testing
         #expect(a.active?.entries[0].sets[0].done == false && a.active?.entries[0].sets[0].w == 30)
     }
 
+    @Test func theRestAlertFollowsTheSoundSwitch() {
+        #expect(RestAlerts.restContent(next: "Squat", sound: true).sound != nil)
+        #expect(RestAlerts.restContent(next: "Squat", sound: false).sound == nil)
+    }
+
     // MARK: Started from another app
 
     private let link = URL(string: "barbell-workout://start?from=calbuddy&request=r1")!

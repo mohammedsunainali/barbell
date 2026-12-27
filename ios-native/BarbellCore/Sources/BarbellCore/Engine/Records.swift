@@ -65,6 +65,8 @@ public extension AppState {
             var d = Entry(exercise: e.exercise, sets: e.sets, target: e.target)
             let top = lib.bestWeight(e)
             d.topW = top != 0 ? top : nil; d.rid = e.rid; d.noProg = e.noProg == true ? true : nil
+            // Editing an old workout: an exercise deleted since then lives on only in what was stored with it.
+            d.muscleSnapshot = e.muscleSnapshot; d.n = e.n
             if let ex = lib[e.exercise], ex.isCustom { d.muscleSnapshot = ex.snapshot }
             if let note = e.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty { d.note = note; d.notePin = e.notePin == true ? true : nil }
             return d

@@ -55,7 +55,10 @@ public actor DiskStore {
         guard fm.fileExists(atPath: active.path) else { return nil }
         if let a = decode(ActiveWorkout.self, active) { return a }
         setAside(active)
-        return decode(ActiveWorkout.self, file("active.previous.json"))
+        let before = file("active.previous.json")
+        guard let a = decode(ActiveWorkout.self, before) else { return nil }
+        try? fm.linkItem(at: before, to: active)   // so the next launch finds it too, even if nothing is changed until then
+        return a
     }
     private func readLegacy() -> Snapshot? {
         guard let legacy, let data = try? Data(contentsOf: legacy) else { return nil }

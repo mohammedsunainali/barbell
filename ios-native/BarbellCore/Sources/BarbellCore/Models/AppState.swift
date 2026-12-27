@@ -143,7 +143,7 @@ public struct AppState: Codable, Hashable, Sendable {
         if effort == nil, c.flag(k("showRir")) == true { effort = "rir" }
         equipProfiles = c.list(k("equipProfiles")); activeEquipId = c.str(k("activeEquipId")); equipFilterOn = c.flag(k("equipFilterOn")) ?? false
         for (id, v) in (c.value(k("exNotes")) ?? [String: JSONValue]()) { if let s = v.string { exNotes[id] = s } }
-        favEx = c.strings(k("favEx")); weekStart = c.int(k("weekStart")) == 0 ? 0 : 1; wdec = c.int(k("wdec")) == 2 ? 2 : 1
+        favEx = c.strings(k("favEx")); weekStart = c.int(k("weekStart")).flatMap { [0, 1, 6].contains($0) ? $0 : nil } ?? 1; wdec = c.int(k("wdec")) == 2 ? 2 : 1
         for (id, v) in (c.value(k("barWeights")) ?? [String: JSONValue]()) { if let n = v.number { barWeights[id] = n } }
         for key in c.allKeys where !Self.known.contains(key.stringValue) { extras[key.stringValue] = c.value(key) }
     }

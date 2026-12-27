@@ -62,8 +62,13 @@ public extension Profile {
 }
 public extension AppState {
     /// Makes the onboarding equipment the library filter, under one profile that a rebuild updates.
-    mutating func applyEquipment(_ kit: [String]) {
-        let p = EquipmentProfile(id: "eq-plan", name: "My equipment", equipment: PlanChoices.libraryEquipment(kit))
+    /// The filter goes on for anyone without a full gym. The same answers again leave it as the person set it,
+    /// and a skipped question hides nothing.
+    mutating func applyEquipment(_ from: Profile) {
+        let p = EquipmentProfile(id: "eq-plan", name: "My equipment", equipment: PlanChoices.libraryEquipment(from.equipment ?? []))
+        if activeEquipId != p.id || equipProfiles.first(where: { $0.id == p.id })?.equipment != p.equipment {
+            equipFilterOn = from.equipment != nil && from.environment != "Gym"
+        }
         if let i = equipProfiles.firstIndex(where: { $0.id == p.id }) { equipProfiles[i].equipment = p.equipment } else { equipProfiles.append(p) }
         activeEquipId = p.id
     }

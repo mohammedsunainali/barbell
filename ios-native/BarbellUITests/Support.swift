@@ -24,10 +24,11 @@ class BarbellUITestCase: XCTestCase {
         XCTAssertTrue(find(e, wait), "“\(label)” is missing", file: file, line: line)
         reach(e); e.tap()
     }
-    /// Rows below the fold of a list do not exist until they are scrolled to.
+    /// Rows below the fold of a list do not exist until they are scrolled to. On an opened iPhone Duo,
+    /// XCTest's swipes do not move a list (a finger does), so check long lists there by hand.
     @MainActor func find(_ e: XCUIElement, _ wait: TimeInterval) -> Bool {
         if e.waitForExistence(timeout: min(wait, 4)) { return true }
-        for _ in 0..<6 { app.swipeUp(velocity: .slow); if e.waitForExistence(timeout: 1) { return true } }
+        for _ in 0..<14 { app.swipeUp(velocity: .slow); if e.waitForExistence(timeout: 1) { return true } }
         return false
     }
     @MainActor func reach(_ e: XCUIElement) { var n = 0; while !e.isHittable, n < 8 { app.swipeUp(velocity: .slow); n += 1 } }
@@ -35,7 +36,9 @@ class BarbellUITestCase: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: wait), "“\(text)” is not on screen", file: file, line: line)
     }
     @MainActor func shot(_ name: String) {
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+        // An opened iPhone Duo shows the app on its second screen, which `main` is not.
+        let a = XCTAttachment(screenshot: XCUIScreen.screens.count > 1 ? app.screenshot() : XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
-    @MainActor func tab(_ name: String) { (app.tabBars.count > 0 ? app.tabBars.buttons[name] : app.buttons[name]).firstMatch.tap() }
+    /// An opened iPhone Duo stands the tabs at the side, outside the tab bar element.
+    @MainActor func tab(_ name: String) { let b = app.tabBars.buttons[name].firstMatch; (b.exists ? b : app.buttons[name].firstMatch).tap() }
 }

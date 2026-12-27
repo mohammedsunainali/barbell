@@ -61,8 +61,9 @@ final class AppStore {
     }
 
     func update(_ change: (inout AppState) -> Void) {
-        let own = state.customEx
+        let own = state.customEx, sound = state.sound
         change(&state)
+        if state.sound != sound { scheduleRest() }   // a rest already counting down follows the switch
         if state.customEx != own { library = state.library }
         feedback.apply(state)
         stateChanged = true; save()
@@ -138,7 +139,7 @@ final class AppStore {
     /// Saves a plan together with the answers it was made from.
     func adopt(_ plan: TrainingPlan, profile: Profile, replaceWeek: Bool) async throws {
         try await save(plan: plan, replaceWeek: replaceWeek)
-        update { $0.personalization = profile; $0.applyEquipment(profile.equipment ?? []); $0.onboarding.complete = true; $0.onboarding.step = OnboardingStep.plan.rawValue }
+        update { $0.personalization = profile; $0.applyEquipment(profile); $0.onboarding.complete = true; $0.onboarding.step = OnboardingStep.plan.rawValue }
         guard await flush() else { throw BackupError(message: saveFailure ?? "The phone could not save your plan.") }
         await alerts.syncReminders(state)
     }

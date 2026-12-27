@@ -105,3 +105,5 @@ The place to return to is a fixed list in the code. A link cannot name its own a
 
 See `LinkTests.swift` in `BarbellCoreTests` and `BarbellUITests`, and "Started from another app" in `AppStoreTests.swift`.
 
+On 27 December 2026 the round trip with the real CalBuddy passed three times in a row on the iOS 27.2 simulator. Before that it froze twice on finishing a workout: cancelling the rest alert waited for iOS on the main thread. `RestAlerts` now does that off the main thread. It has not been tried between two iPhone apps yet.
+

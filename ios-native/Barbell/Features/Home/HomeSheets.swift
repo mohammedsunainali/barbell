@@ -21,8 +21,9 @@ struct DaySheet: View {
                     if !store.state.routines.isEmpty {
                         Section("Do another routine") { ForEach(store.state.routines) { r in choice(r.name, "\(r.ex.count) exercises", r.symbol, on: set == r.id) { $0.dayPlan[day.iso] = r.id } } }.listRowBackground(Palette.surface)
                     }
-                    if day == .today, !store.state.routines(on: day).isEmpty {
-                        Section { Button { move() } label: { Label("Move to tomorrow", systemImage: "arrow.turn.up.right") } }.listRowBackground(Palette.surface)
+                    if let (routine, free) = movable {
+                        Section { Button { move(routine, to: free) } label: { Label(free == day.adding(1) ? "Move to tomorrow" : "Move to \(Day.names[free.weekday])", systemImage: "arrow.turn.up.right") } }
+                            footer: { if free != day.adding(1) { Text("Tomorrow already has training.") } }.listRowBackground(Palette.surface)
                     }
                 } else if logged.isEmpty { Text("No workout logged.").style(.body, Palette.muted).listRowBackground(Palette.surface) }
             }
@@ -44,11 +45,15 @@ struct DaySheet: View {
         }
         .accessibilityAddTraits(on ? .isSelected : [])
     }
-    private func move() {
-        let ids = store.state.routines(on: day).map(\.id)
-        guard let id = ids.first else { return }
-        store.update { $0.dayPlan[day.iso] = "rest"; $0.dayPlan[day.adding(1).iso] = id }
-        store.feedback.play(.commit); dismiss()
+    /// What is left of today, and the next day it fits on. A day set by hand holds one routine, so two are moved one at a time.
+    private var movable: (Routine, Day)? {
+        let home = store.state.home(day, active: store.active != nil)
+        guard day == .today, home.kind == .planned, home.routines.count == 1, let free = store.state.nextFreeDay(after: day) else { return nil }
+        return (home.routines[0], free)
+    }
+    private func move(_ r: Routine, to free: Day) {
+        store.update { $0.dayPlan[day.iso] = "rest"; $0.dayPlan[free.iso] = r.id }
+        store.feedback.play(.commit); Task { await store.alerts.syncReminders(store.state) }; dismiss()
     }
 }
 

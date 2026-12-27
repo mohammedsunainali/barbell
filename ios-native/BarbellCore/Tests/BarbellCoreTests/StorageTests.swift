@@ -48,6 +48,23 @@ struct StorageTests {
         #expect(l.origin == .recovered); #expect(same(l.snapshot.state, s))
         #expect(d.files().contains { $0.hasPrefix("damaged-") }, "the damaged file is kept")
     }
+    @Test func aRecoveredSessionIsStillThereNextTime() async throws {
+        let d = Disk(), s = sample(), store = d.store()
+        let a = s.session(routineIds: [s.routines[0].id])
+        var newer = a; newer.entries[0].sets[0].done = true
+        try await store.save(s); try await store.save(active: a); try await store.save(active: newer)
+        d.damage("active.json")
+        for _ in 1...3 { #expect(await d.store().load().snapshot.active?.id == a.id, "opened and closed without a change") }
+        try await store.save(active: newer)
+        #expect(await d.store().load().snapshot.active?.entries[0].sets[0].done == true)
+        try await store.save(active: nil)
+        #expect(await d.store().load().snapshot.active == nil, "and ending it still ends it")
+    }
+    @Test(arguments: [0, 1, 6]) func everyFirstDayOfTheWeekIsKept(_ day: Int) throws {
+        var s = AppState(); s.weekStart = day
+        #expect(try JSONDecoder().decode(AppState.self, from: JSONEncoder().encode(s)).weekStart == day)
+        #expect(try Backup.read(Backup.data(Snapshot(state: s))).state.weekStart == day)
+    }
     @Test func whenNothingCanBeReadItSaysSoAndKeepsTheFiles() async throws {
         let d = Disk(), store = d.store()
         try await store.save(sample()); try await store.save(sample())

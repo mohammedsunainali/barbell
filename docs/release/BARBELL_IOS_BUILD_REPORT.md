@@ -2,13 +2,14 @@
 
 | Item | Value |
 |---|---|
-| Release archive | **Succeeds, unsigned** |
+| Release archive | **Succeeds, signed and unsigned** |
 | App size | 11 MB before App Store compression |
 | Architectures | `arm64`, `arm64e` |
-| Version | 1.0 (1) |
+| Version | 1.0 (3) |
 | Minimum system | iOS 18.0 |
 | Bundle identifier | `com.mohammedsunainali.barbell`, chosen by the owner; the widget adds `.widgets` |
-| Signed build, TestFlight | Not made; needs the owner |
+| TestFlight | 1.0 (1) on 25 December 2026, 1.0 (2) and 1.0 (3) on 27 December 2026, all processed. No testers invited |
+| Apple's one warning | On Apple silicon Macs the `arm64e` build needs macOS 26.5. Mac and Vision Pro availability are turned off, since neither was tested |
 
 ## Fixed
 The archive failed at first: Enhanced Security builds the app for `arm64e`, but local packages do not follow. The project now sets `iOSPackagesShouldBuildARM64e`, and the protection stays on.

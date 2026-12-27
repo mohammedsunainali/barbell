@@ -47,7 +47,7 @@ struct OnboardingView: View {
     private func next() { if let n = Onboarding.next(step, rebuild: rebuild) { go(n) } }
     private func back() { if let p = Onboarding.previous(step, rebuild: rebuild) { go(p, forward: false) } else { onDone() } }
     private func finishByHand() {
-        store.update { $0.applyEquipment(draft.equipment ?? []); $0.onboarding.complete = true }
+        store.update { $0.applyEquipment(draft); $0.onboarding.complete = true }
         store.tab = .plan; onDone()
     }
     private func accepted(_ plan: TrainingPlan) {
