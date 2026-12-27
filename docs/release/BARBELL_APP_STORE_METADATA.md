@@ -1,6 +1,6 @@
 # App Store text
 
-**Name:** BARBELL — Workout Tracker
+**Name:** BARBELL: Free Workout Tracker
 **Subtitle:** Plan, lift and track progress
 **Category:** Health & Fitness
 

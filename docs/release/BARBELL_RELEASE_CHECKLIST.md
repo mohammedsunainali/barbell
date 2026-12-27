@@ -7,7 +7,7 @@
 | C. Design and accessibility | **PARTIAL** | Audits pass; no VoiceOver session by a person |
 | D. Security and privacy | **PASS** for the code | The owner still has to approve the legal texts |
 | E. Legal and licences | **BLOCKED** | Three questions in the licence audit |
-| F. Build and distribution | **PARTIAL** | 1.0 (3) is attached to the App Store version; not submitted for review |
+| F. Build and distribution | **PARTIAL** | 1.0 (3) submitted for review on 27 December 2026; release is manual |
 
 ## Owner
 - [x] Bundle identifier: `com.mohammedsunainali.barbell`. People coming from the Capacitor app move their data with a backup file.
@@ -33,7 +33,8 @@
 - [x] Age rating 9+ (health and wellness topics). Free. 174 countries, not China mainland, which asks for extra filings. Manual release
 - [x] Privacy policy address, and the published answer: Data Not Collected
 - [ ] After the merge, change that address from `feat/native-ios` to `main` before deleting the branch
-- [ ] Copyright holder, App Review contact (name, phone, email)
-- [ ] Content rights and regulated medical device declarations
+- [x] Copyright holder, App Review contact (name, phone, email)
+- [x] Content rights and regulated medical device declarations
 - [ ] Check the trader details shown to people in the EU
-- [ ] Submit for review
+- [x] Submit for review (27 December 2026)
+- [ ] Release after approval, once the licence questions and the iPhone test are done
