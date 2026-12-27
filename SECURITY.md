@@ -1,6 +1,6 @@
 # Security policy — Barbell source branch
 
-Barbell has not published a signed release or verified a private reporting channel for this fork. For non-sensitive bugs, use [Barbell issues](https://github.com/mohammedsunainali/barbell/issues). **Do not put an exploit, credentials, or private user data in a public issue.** A Barbell-specific confidential channel must be configured and verified before distribution.
+Barbell has not verified a private reporting channel for this fork. Its iPhone app is waiting for App Review and is not released yet; see its [security audit](docs/release/BARBELL_SECURITY_AUDIT.md). For non-sensitive bugs, use [Barbell issues](https://github.com/mohammedsunainali/barbell/issues). **Do not put an exploit, credentials, or private user data in a public issue.** A Barbell-specific confidential channel must be configured and verified before distribution.
 
 ## Supported versions
 

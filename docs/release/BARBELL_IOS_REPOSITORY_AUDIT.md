@@ -1,6 +1,6 @@
 # Repository audit
 
-Date: 25 December 2026. Starting commit `f5219739`. Branch `feat/native-ios`, not pushed.
+Date: 25 December 2026. Starting commit `f5219739`. Branch `feat/native-ios`, not pushed on that day; public since 27 December 2026 as pull request 13.
 
 | Part | What it is | Role for the iPhone app |
 |---|---|---|

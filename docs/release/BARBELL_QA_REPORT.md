@@ -1,6 +1,6 @@
 # Test report
 
-25 December 2026. Xcode 27.3. **All results are from simulators; on a physical iPhone the app was only installed and opened.**
+25 to 27 December 2026. Xcode 27.3. **All results are from simulators; on a physical iPhone the app was only installed and opened.**
 
 | Suite | Result |
 |---|---|
@@ -18,7 +18,7 @@
 | iPhone 17e, iOS 26.5 | Workout changes, coach, workout audit |
 | iPhone Duo, iOS 27.2 | Closed: onboarding, tabs. Half open: progress and profile, workout. Open: workout, tabs |
 
-These ran during the day on successive builds, not all on the last commit.
+These ran on successive builds, not all on the last commit. The code of build 1.0 (3) passed all 20 screen tests on the iPhone 17 Pro Max.
 
 ## Checked by hand
 - Update from the Capacitor app: 7 of 7 workouts, 2 of 2 routines and 2 of 2 weigh-ins arrived; the old file was unchanged. Tested while both apps shared an identifier.
@@ -37,6 +37,8 @@ These ran during the day on successive builds, not all on the last commit.
 These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen safety messages were caught; that was measured before the last small rule changes.
 
 ## Known issues
+**In build 1.0 (3):** changing a rest alert makes the app wait for iOS. When the notification service was very slow, on overloaded simulators, finishing a workout froze the app for over two minutes. No logged sets were lost. It has not been seen or tested on an iPhone. The fix is on `feat/workout-link` and in no uploaded build.
+
 | Issue | Effect |
 |---|---|
 | Xcode sometimes reports "test runner hung before establishing connection" when runs follow each other closely | Tooling only. No test had started. A rerun passes |

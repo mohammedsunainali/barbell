@@ -45,6 +45,11 @@ npx vitest run -t "some test name"           # single test by name
 # MCP server tests
 cd mcp && npm test
 
+# Native iPhone app (Xcode 27)
+cd ios-native/BarbellCore && swift test      # training rules, plans, coach, storage
+ios-native/scripts/app.sh test               # app and screen tests, needs a simulator
+python3 ios-native/scripts/project.py        # regenerate the Xcode project; do not edit it by hand
+
 # Production build
 cd frontend && npm run build
 cd frontend && npm run build:mobile   # + cap sync, points media at the CDN dataset
@@ -53,11 +58,15 @@ cd frontend && npm run build:mobile   # + cap sync, points media at the CDN data
 There is no linter/formatter configured (no ESLint/Prettier config in the repo) and no
 TypeScript — match the existing style by hand.
 
-The CI gate is `.gitlab-ci.yml` on GitLab, the canonical remote (see README): it runs the
+On this repository the CI gate is GitHub Actions, `.github/workflows/test.yml`: the `frontend/`,
+`api/` and `mcp/` suites and both API images, on pull requests that touch those folders. It does not
+cover `ios-native/`; run those tests by hand. A push to `main` also runs `docker-publish.yml` (`edge`
+images) and `pages.yml` (demo site, which fails while GitHub Pages is off for this repository).
+
+`.gitlab-ci.yml` is upstream openGym's pipeline and does not run here. On GitLab it runs the
 `frontend/` tests on Node 22 — the same version as `web/Dockerfile` / `api/Dockerfile`
 (`node:22-alpine`) — and additionally builds and publishes the Docker images, packages the
-signed Android APK, and deploys the demo/docs site. The Gitea and GitHub workflow copies
-(`.gitea/workflows/`, `.github/workflows/`) are dormant mirrors; neither host runs them.
+signed Android APK, and deploys the demo/docs site. `.gitea/workflows/` is unused too.
 
 ## Architecture
 

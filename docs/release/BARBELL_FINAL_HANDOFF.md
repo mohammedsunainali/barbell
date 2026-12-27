@@ -17,8 +17,9 @@ BARBELL is now a native SwiftUI iPhone app. Version 1.0 (3) was **submitted for 
 | Apple Health | Not included | Optional in the brief |
 
 ## Next
-1. Run it on your iPhone.
-2. Finish the open items in App Store Connect.
-3. Take the three licence questions to a lawyer.
+1. Do a full workout with it on your iPhone.
+2. Take the three licence questions to a lawyer.
+3. Merge pull request 13, then point the privacy address at `main`.
+4. After Apple approves, press Release.
 
 Details: `BARBELL_RELEASE_CHECKLIST.md`.

@@ -1,7 +1,17 @@
 # Changelog
 
-## BARBELL — rebrand in progress (unreleased)
+## BARBELL for iPhone 1.0 (unreleased)
 
+Build 3 was sent for App Review on 27 December 2026.
+
+- New native SwiftUI app in `ios-native/`: iOS 18 and later, no account, no server, works offline.
+- Onboarding that builds a training week, workout logging with a rest timer and Live Activity, exercise library, progress, an on-device coach, backups and CSV import.
+- Build 3 fixes seven problems found in code review, listed in `docs/release/BARBELL_QA_REPORT.md`.
+
+## BARBELL web app and rebrand (unreleased)
+
+- New onboarding with an on-device plan generator, a restructured Home, extra workouts, more readable accent text and safer backups.
+- The API refuses to start over a damaged `db.json` instead of replacing it; dependencies were patched.
 - Adopted the supplied Barbell identity assets, Poppins product typography, and electric yellow `#FFED00` as the default brand accent.
 - Updated the website, web/PWA metadata, and native display assets while retaining application IDs.
 - Preserved the original history, GNU AGPL license, third-party media notice, and self-hosting architecture.

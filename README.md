@@ -4,9 +4,9 @@
 
 **YOUR WORKOUT TRACKER** · **AI COACH & GYM TRACKER**
 
-Barbell is an open-source workout tracker built on the [openGym project](https://github.com/DuarteSantos8/openGym). Plan your training, follow guided workouts, log sets and bodyweight, see your progress, and optionally use an AI Coach. Run the web app on your own server or use the existing Capacitor mobile code in local mode. This repository retains the upstream Git history and [GNU AGPL v3](LICENSE) license.
+Barbell is an open-source workout tracker built on the [openGym project](https://github.com/DuarteSantos8/openGym). Plan your training, follow guided workouts, log sets and bodyweight, see your progress, and optionally use an AI Coach. Use the native iPhone app, or run the web app on your own server. This repository retains the upstream Git history and [GNU AGPL v3](LICENSE) license.
 
-The Barbell rebrand is source work in progress. The upstream public site, APK and container images are **upstream releases**, not Barbell releases. There is no Barbell production domain or store download claimed here.
+**Status, 28 December 2026:** the native iPhone app, version 1.0 (3), is waiting for App Review. It is **not on the App Store yet**. Barbell has no other release: the upstream public site, APK and container images are **upstream releases**, not Barbell's.
 
 ## How It Works
 
@@ -17,7 +17,22 @@ The Barbell rebrand is source work in progress. The upstream public site, APK an
 - **COACH** — optionally configure the existing AI Coach to propose training changes you review.
 - **OWN YOUR DATA** — use local mobile storage or self-host with passkeys, sync, imports and exports.
 
-## Features
+## iPhone app
+
+The native SwiftUI app is in `ios-native/`. It needs iOS 18 or later, no account, no server and no internet connection, and everything you log stays on the iPhone.
+
+- A training week built from your goals, equipment and time, or your own routines
+- One-tap logging with a rest timer on the Lock Screen
+- 1,324 exercises with written steps and muscle diagrams
+- Records, estimated 1RM, muscle recovery and body weight
+- A coach that runs on the phone; every change is a suggestion you accept or undo
+- Backup export and import, and CSV import from other workout apps
+
+To run it, open `ios-native/Barbell.xcodeproj` in Xcode 27 and choose an iPhone simulator. [What version 1 does](docs/release/BARBELL_V1_PRODUCT_SPEC.md) · [Test report](docs/release/BARBELL_QA_REPORT.md) · [Privacy policy](docs/PRIVACY.md)
+
+## Web app features
+
+These describe the self-hosted web app. The iPhone app has its own, smaller set, listed above.
 
 - ⚖️ **Body-weight tracking** — interactive chart with a goal line you set, gains/losses colored by whether they move toward it
 - 🏋️ **Weekly plan** — a routine per weekday, over a library of **1,324 exercises** (searchable, with animated demos), browsable **by muscle** on a body map
@@ -86,21 +101,22 @@ Open `http://localhost:8080` and create a profile. The `media` service downloads
 
 ## Architecture and development
 
+- `ios-native/`: the native SwiftUI iPhone app. `BarbellCore` holds the training rules and their tests, `Barbell` the screens. It shares no code with `frontend/`; its rules are checked against the web engine.
 - `frontend/`: React, Vite, Router and Zustand; the same UI runs in web and Capacitor shells.
 - `api/`: Node API, WebAuthn/passkeys, JSON data files, notifications and optional Coach. [OpenAPI spec](api/openapi.yaml).
 - `web/`: frontend Docker build, nginx static server and API proxy.
 - `mcp/`: optional read-only stdio bridge for user training data.
 - `website/`: static marketing and documentation site.
 
-For local frontend development run `cd frontend && npm ci && npm run dev`. Tests: `cd frontend && npm test`; `cd api && npm ci && npm test`; `cd mcp && npm ci && npm test`. See [CONTRIBUTING.md](CONTRIBUTING.md), [migration audit](docs/BARBELL_MIGRATION.md), and [ROADMAP.md](ROADMAP.md).
+For local frontend development run `cd frontend && npm ci && npm run dev`. Tests: `cd frontend && npm test`; `cd api && npm ci && npm test`; `cd mcp && npm ci && npm test`; iPhone app: `cd ios-native/BarbellCore && swift test`, then `ios-native/scripts/app.sh test`. See [CONTRIBUTING.md](CONTRIBUTING.md), [migration audit](docs/BARBELL_MIGRATION.md), and [ROADMAP.md](ROADMAP.md).
 
-## Mobile
+## Android and the older iOS shell
 
-The Android and iOS Capacitor projects exist in `frontend/`. Android local mode and pairing with a self-hosted instance are supported in source. There is no verified Barbell-signed APK or App Store listing yet. The native bundle/application IDs are intentionally retained for compatibility while distribution and signing are reviewed. [Mobile build instructions](docs/MOBILE.md) predate this rebrand and may contain upstream distribution links.
+These are separate from the native iPhone app above. The Android and iOS Capacitor projects exist in `frontend/`. Android local mode and pairing with a self-hosted instance are supported in source. There is no verified Barbell-signed APK, and the iOS shell is not published. Their bundle/application IDs are intentionally retained for compatibility while distribution and signing are reviewed. [Mobile build instructions](docs/MOBILE.md) predate this rebrand and may contain upstream distribution links.
 
 ## Open Source
 
-Barbell is developed from [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym), with its commit history and existing project architecture retained. The [Barbell repository](https://github.com/mohammedsunainali/barbell) contains the modified source; no Barbell production website, signed APK, or store release is claimed here.
+Barbell is developed from [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym), with its commit history and existing project architecture retained. The [Barbell repository](https://github.com/mohammedsunainali/barbell) contains the modified source; there is no Barbell production website or signed APK, and the iPhone app is still in review.
 
 ## Contributing
 
