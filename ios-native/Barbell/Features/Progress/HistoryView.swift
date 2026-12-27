@@ -36,6 +36,7 @@ struct WorkoutDetailView: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     VStack(alignment: .leading, spacing: Space.xs) { Text(w.name ?? "Workout").style(.title); Text(w.date.formatted(.dateTime.weekday(.wide).day().month(.wide).year())).style(.callout, Palette.secondary) }
                     Row { StatTile(label: "Time", value: w.duration.map(Format.duration) ?? "—"); StatTile(label: "Sets", value: "\(w.workSetsDone)"); StatTile(label: "Volume", value: w.volume.formatted(.number.precision(.fractionLength(0))), unit: unit) }
+                    ReturnButton(workout: w)
                     ForEach(w.entries) { e in LoggedEntry(entry: e, isRecord: w.prs?.contains(e.exercise) == true) }
                     if let n = w.note, !n.isEmpty { VStack(alignment: .leading, spacing: Space.s) { SectionTitle("Note"); Text(n).style(.body, Palette.secondary) } }
                     VStack(alignment: .leading, spacing: Space.m) { SectionTitle("Muscles trained"); BodyMapView(shades: BodyMapView.shades(store.state.load([w])), figure: store.state.body).frame(height: 220).frame(maxWidth: .infinity) }.card()
@@ -86,7 +87,7 @@ extension AppStore {
     func editWorkout(_ w: Workout) {
         guard active == nil else { return }
         var a = ActiveWorkout(d: w.d, start: w.time, routineIds: w.routineIds ?? [], name: w.name ?? "Workout", bw: w.bw, entries: w.entries)
-        a.note = w.note; a.backfill = Backfill(durationMin: max(1, (w.duration ?? 3600) / 60), replaceId: w.id)
+        a.note = w.note; a.origin = w.origin; a.backfill = Backfill(durationMin: max(1, (w.duration ?? 3600) / 60), replaceId: w.id)
         setActive(a); isWorkoutOpen = true
     }
     func text(for w: Workout) -> String {

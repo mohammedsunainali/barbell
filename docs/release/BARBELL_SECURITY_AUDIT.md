@@ -8,6 +8,7 @@
 | Enhanced Security, pointer authentication | On for the app and its package (`arm64`, `arm64e`) |
 | Sandboxed build scripts | On |
 | Imported files | Size limit, validated before anything is replaced, previous data kept |
+| Links from other apps | `barbell-workout://start` can only open a running workout or start one. Every part is checked, and a link cannot say where a workout is sent; see `../WORKOUT_LINK.md` |
 | Coach | Cannot change data itself. Each change is a proposal, checked, then applied by the person |
 | Test launch options | Compiled only into debug builds (`#if DEBUG`) |
 

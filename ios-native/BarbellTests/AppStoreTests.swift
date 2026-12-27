@@ -102,6 +102,91 @@ import Testing
         #expect(RestAlerts.restContent(next: "Squat", sound: true).sound != nil)
         #expect(RestAlerts.restContent(next: "Squat", sound: false).sound == nil)
     }
+
+    // MARK: Started from another app
+
+    private let link = URL(string: "barbell-workout://start?from=calbuddy&request=r1")!
+    /// The app was not running: the link arrives before anything is read from disk.
+    @Test func aLinkOnAColdStartStartsTodaysWorkout() async throws {
+        let first = await store(); try await plan(first)
+        first.update { s in s.week = [Day.today.weekday: [s.routines[1].id]] }; await first.flush()
+        let a = AppStore(disk: DiskStore(folder: folder))
+        #expect(!a.isLoaded)
+        await a.open(link)
+        #expect(a.isWorkoutOpen && a.active?.routineIds == [a.state.routines[1].id])
+        #expect(a.active?.origin == WorkoutOrigin(app: .calbuddy, request: "r1", workout: a.active?.id ?? ""))
+        await a.flush(); let b = await store()
+        #expect(b.active?.origin == a.active?.origin && b.active?.origin != nil, "the request is on disk with the workout")
+    }
+    @Test func aLinkOnADayOffStartsAnEmptyWorkout() async throws {
+        let a = await store(); try await plan(a); a.update { $0.week = [:] }
+        await a.open(link)
+        #expect(a.isWorkoutOpen && a.active?.entries.isEmpty == true && a.active?.origin?.request == "r1")
+    }
+    @Test func aLinkOpensTheRunningWorkoutAndDoesNotTouchIt() async throws {
+        let a = await store(); try await plan(a)
+        a.start([a.state.routines[0].id]); a.toggleSet(entry: 0, set: 0); a.isWorkoutOpen = false
+        let before = try json(a.active)
+        await a.open(link)
+        #expect(try a.isWorkoutOpen && json(a.active) == before && a.active?.origin == nil, "it was not started from the link, so it is never sent")
+    }
+    @Test func theSameLinkTwiceStartsOneWorkout() async throws {
+        let first = await store(); try await plan(first); await first.flush()
+        let a = AppStore(disk: DiskStore(folder: folder))
+        async let x: Void = a.open(link), y: Void = a.open(link)
+        _ = await (x, y)
+        let id = a.active?.id
+        await a.open(URL(string: "barbell-workout://start?from=calbuddy&request=r2")!)
+        #expect(id != nil && a.active?.id == id && a.active?.origin?.request == "r1")
+    }
+    @Test func aMalformedLinkChangesNothing() async throws {
+        let a = await store(); try await plan(a)
+        for s in ["barbell-workout://stop", "barbell-workout://start?from=nobody", "barbell-workout://start?from=calbuddy&request=a%20b", "https://example.com/start"] { await a.open(URL(string: s)!) }
+        #expect(a.active == nil && !a.isWorkoutOpen && a.waitingLink == nil && a.summary == nil)
+    }
+    @Test func aLinkWaitsForOnboarding() async throws {
+        let a = await store()
+        await a.open(link)
+        #expect(a.active == nil && a.waitingLink != nil)
+        try await plan(a); a.openWaitingLink()
+        #expect(a.isWorkoutOpen && a.active?.origin?.request == "r1" && a.waitingLink == nil)
+    }
+    @Test func aFinishedWorkoutIsTheSameEachTimeItIsSent() async throws {
+        let a = await store(); try await plan(a); a.update { s in s.week = [Day.today.weekday: [s.routines[0].id]] }
+        var sent: [URL] = [], opens = false
+        a.openURL = { sent.append($0); return opens }
+        await a.open(link); a.editSet(entry: 0, set: 0) { $0.w = 40; $0.r = 8 }; a.toggleSet(entry: 0, set: 0)
+        // A set done in no time at all would leave a workout without a length.
+        try await Task.sleep(for: .milliseconds(20))
+        await a.finishWorkout()
+        #expect(sent.isEmpty, "nothing leaves until the person sends it")
+        #expect(await a.sendBack(a.state.workouts[0]) == false, "the other app is missing")
+        opens = true
+        #expect(await a.sendBack(a.state.workouts[0]))
+        // And once more after a restart.
+        await a.flush(); let b = await store(); b.openURL = { sent.append($0); return true }
+        #expect(await b.sendBack(b.state.workouts[0]))
+        #expect(sent.count == 3 && Set(sent).count == 1 && sent[0].scheme == "calbuddy-workout")
+        // The request asked again: the workout it already led to, not a new one.
+        await b.open(link)
+        #expect(b.active == nil && b.summary?.id == b.state.workouts[0].id && b.state.workouts.count == 1)
+    }
+    /// Correcting a filed workout files it again under a new ID here. The other app must still see the same one.
+    @Test func aCorrectedWorkoutKeepsTheIDItWasSentWith() async throws {
+        let a = await store(); try await plan(a); a.update { s in s.week = [Day.today.weekday: [s.routines[0].id]] }
+        await a.open(link); a.toggleSet(entry: 0, set: 0); try await Task.sleep(for: .milliseconds(20)); await a.finishWorkout()
+        let was = a.state.workouts[0]
+        a.editWorkout(was); a.toggleSet(entry: 0, set: 1); await a.finishWorkout()
+        let now = a.state.workouts[0]
+        #expect(a.state.workouts.count == 1 && now.id != was.id && now.origin == was.origin && now.origin?.workout == was.id)
+    }
+    @Test func anOrdinaryWorkoutIsNeverSent() async throws {
+        let a = await store(); try await plan(a); var opened = false
+        a.openURL = { _ in opened = true; return true }
+        a.start([a.state.routines[0].id]); a.toggleSet(entry: 0, set: 0); try await Task.sleep(for: .milliseconds(20)); await a.finishWorkout()
+        #expect(await a.sendBack(a.state.workouts[0]) == false && !opened)
+    }
+
     @Test func licencesShipWithTheirFullText() {
         let text = LegalPage.licences.items.map { $0.1 }.joined()
         #expect(text.contains("Permission is hereby granted, free of charge")); #expect(text.contains("THE SOFTWARE IS PROVIDED")); #expect(text.contains("SIL OPEN FONT LICENSE Version 1.1"))

@@ -29,6 +29,10 @@ public struct FinishedWorkout: Sendable {
     /// Exercises with a heavier top set than ever, and those with only a better estimate.
     public var weightRecords: [String], estimateRecords: [(id: String, est: Double, previous: Double)]
 }
+public extension FinishedWorkout {
+    /// One that was filed earlier, to show it again. Better estimates are only known at the moment of finishing.
+    init(filed w: Workout) { self.init(workout: w, weightRecords: w.prs ?? [], estimateRecords: []) }
+}
 
 public extension AppState {
     func estimates(_ id: String) -> [EstimatePoint] {
@@ -70,7 +74,7 @@ public extension AppState {
         w.routineIds = a.routineIds; w.routineId = a.routineIds.first; w.bw = a.bw; w.prs = records
         if !w.entries.isEmpty, w.entries.allSatisfy({ $0.noProg == true }) { w.excludeFromProgression = true }
         if let note = a.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty { w.note = note }
-        w.vol = w.volume
+        w.vol = w.volume; w.origin = a.origin
         return FinishedWorkout(workout: w, weightRecords: records, estimateRecords: better)
     }
     /// Files a finished workout: in date order, once, with working weights updated for a live session.

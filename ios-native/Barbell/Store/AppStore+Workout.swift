@@ -5,9 +5,11 @@ import Foundation
 extension AppStore {
     // MARK: Start and finish
 
-    func start(_ routineIds: [String], bodyWeight: Double? = nil) {
+    func start(_ routineIds: [String], bodyWeight: Double? = nil, for link: StartLink? = nil) {
         guard active == nil else { isWorkoutOpen = true; return }
-        setActive(state.session(routineIds: routineIds, bodyWeight: bodyWeight ?? state.bodyweight.last { $0.d == Day.today.iso }?.w))
+        var a = state.session(routineIds: routineIds, bodyWeight: bodyWeight ?? state.bodyweight.last { $0.d == Day.today.iso }?.w)
+        if let link, let app = link.app { a.origin = WorkoutOrigin(app: app, request: link.request, workout: a.id) }
+        setActive(a)
         isWorkoutOpen = true
         feedback.play(.commit)
     }

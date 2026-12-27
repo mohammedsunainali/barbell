@@ -82,6 +82,7 @@ struct FinishSummaryView: View {
                     StatTile(label: "Sets", value: "\(w.workSetsDone)")
                     StatTile(label: "Volume", value: w.volume.formatted(.number.precision(.fractionLength(0))), unit: unit)
                 }
+                ReturnButton(workout: w) { dismiss() }
                 if !records.isEmpty {
                     VStack(alignment: .leading, spacing: Space.m) {
                         SectionTitle("New records")
