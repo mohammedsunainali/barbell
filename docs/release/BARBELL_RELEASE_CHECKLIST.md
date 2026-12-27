@@ -7,7 +7,7 @@
 | C. Design and accessibility | **PARTIAL** | Audits pass; no VoiceOver session by a person |
 | D. Security and privacy | **PASS** for the code | The owner still has to approve the legal texts |
 | E. Legal and licences | **BLOCKED** | Three questions in the licence audit |
-| F. Build and distribution | **PARTIAL** | 1.0 (2) is attached to the App Store version; not submitted for review |
+| F. Build and distribution | **PARTIAL** | 1.0 (3) is attached to the App Store version; not submitted for review |
 
 ## Owner
 - [x] Bundle identifier: `com.mohammedsunainali.barbell`. People coming from the Capacitor app move their data with a backup file.
@@ -23,7 +23,7 @@
 
 ## Then
 - [x] Remove the draft labels, add a link to the source
-- [x] Signed archive 1.0 (2), uploaded and attached to version 1.0
+- [x] Signed archive 1.0 (3), uploaded and attached to version 1.0
 - [x] Publish the source and `docs/PRIVACY.md`
 - [ ] Merge and tag
 

@@ -1,6 +1,6 @@
 # Handoff
 
-BARBELL is now a native SwiftUI iPhone app. Version 1.0 (2) is in App Store Connect with its store page filled in, and **not submitted**: owner declarations, legal questions and real-device testing remain.
+BARBELL is now a native SwiftUI iPhone app. Version 1.0 (3) is in App Store Connect with its store page filled in, and **not submitted**: owner declarations, legal questions and real-device testing remain.
 
 - **Code:** `ios-native/` on branch `feat/native-ios`. It is public and in review as a pull request; nothing is merged.
 - **Web app:** kept and passing all its tests.

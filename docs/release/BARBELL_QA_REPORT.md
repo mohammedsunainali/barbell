@@ -44,8 +44,8 @@ These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen s
 | The first start after an install could lose the tests' launch options, so a test met an empty app | Tooling only. The tests now make one start first; passed twice on a fresh install |
 | On an opened iPhone Duo, XCTest cannot scroll a list | Tooling only. Three tests (units, reset, about links) fail there for that reason. The same three were checked by hand on the Duo and work; they pass on the 17 Pro Max |
 
-## Fixed after build 1.0 (2)
-Found in code review of pull request 13. Build 2 still has these; the next build will not.
+## Fixed in build 1.0 (3)
+Found in code review of pull request 13. Builds 1 and 2 still have these.
 
 - A workout recovered from its earlier copy was gone after a second start without changes.
 - The effort rating on a one-sided set was erased when a side was ticked or edited.
