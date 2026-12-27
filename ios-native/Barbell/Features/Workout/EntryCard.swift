@@ -185,7 +185,7 @@ private struct SetEditor: View {
                     ForEach(Array(set.burstList.enumerated()), id: \.offset) { k, b in ValueStepper(label: "Burst \(k + 1), reps", value: b.r, step: 1, places: 0) { v in edit { s in s.r = max(0, (s.r ?? 0) - (s.clusters?[k].r ?? 0) + v); s.clusters?[k].r = v } } }
                 }
             }
-            if let scale = store.state.effortScale, !set.isWarmup { EffortRow(scale: scale, value: scale == .rir ? set.rir : set.rpe) { v in edit { if scale == .rir { $0.rir = v } else { $0.rpe = v } } } }
+            if let scale = store.state.effortScale, !set.isWarmup { EffortRow(scale: scale, value: scale == .rir ? set.rir : set.rpe) { v in edit { $0.rate(scale, v) } } }
         }
     }
     private func edit(_ change: (inout WorkoutSet) -> Void) { store.editSet(entry: place.entry, set: place.set, change) }

@@ -101,6 +101,24 @@ struct EngineTests {
         #expect(two.r == 14 && !two.done && two.volume == 120 && two.doneUnits == 1)
         two.addDrop(); #expect(two.sides?.L.drops?.count == 1 && two.kind == .dropset)
     }
+    @Test(arguments: [EffortScale.rir, .rpe]) func effortOnAOneSidedSetSurvivesTickingTheSides(_ scale: EffortScale) {
+        var s = WorkoutSet(w: 20, r: 16).split()
+        func value(_ s: WorkoutSet) -> Double? { scale == .rir ? s.rir : s.rpe }
+        s.rate(scale, 7); #expect(value(s) == 7)
+        s.edit(.left) { $0.done = true }; #expect(value(s) == 7)
+        s.edit(.right) { $0.done = true }; #expect(value(s) == 7 && s.done)
+        s.rate(scale == .rir ? .rpe : .rir, 8); #expect(value(s) == nil, "one scale at a time")
+        s.rate(scale, nil); #expect(s.rir == nil && s.rpe == nil)
+        var plain = WorkoutSet(w: 20, r: 8); plain.rate(scale, 7); #expect(value(plain) == 7)
+    }
+    @Test func aWorkoutMovesOnlyToAFreeDay() {
+        let day = Day("2026-12-21")!   // a Monday
+        var s = AppState(); s.routines = [Routine(id: "a", name: "A"), Routine(id: "b", name: "B")]
+        s.week = [1: ["a"], 2: ["b"]]
+        #expect(s.nextFreeDay(after: day) == day.adding(2), "Tuesday already has B")
+        s.dayPlan[day.adding(1).iso] = "rest"; #expect(s.nextFreeDay(after: day) == day.adding(1))
+        s.dayPlan = [:]; s.week = Dictionary(uniqueKeysWithValues: (0...6).map { ($0, ["a"]) }); #expect(s.nextFreeDay(after: day) == nil)
+    }
     @Test func effortStepsFromEmpty() {
         #expect(EffortScale.rir.step(nil, up: true) == 0); #expect(EffortScale.rir.step(nil, up: false) == nil)
         #expect(EffortScale.rir.step(0, up: false) == nil); #expect(EffortScale.rpe.step(10, up: true) == 10)

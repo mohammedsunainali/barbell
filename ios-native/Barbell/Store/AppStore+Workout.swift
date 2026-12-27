@@ -158,9 +158,9 @@ extension AppStore {
         updateActive { $0.rest = nil }
         alerts.cancelRest(); feedback.play(.restOver)
     }
-    private func scheduleRest() {
+    func scheduleRest() {
         guard let a = active, let r = a.rest else { alerts.cancelRest(); return }
-        alerts.scheduleRest(r, next: r.label)
+        alerts.scheduleRest(r, next: r.label, sound: state.sound)
     }
 
     /// A button on the Lock Screen or in the Dynamic Island.

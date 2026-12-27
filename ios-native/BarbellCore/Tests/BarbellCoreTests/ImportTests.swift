@@ -52,6 +52,22 @@ struct ImportTests {
         #expect(!s.customEx.contains { $0.id == own.id } && s.routines[0].ex.isEmpty)
         let e = s.workouts[0].entries.first { $0.exercise == own.id }!
         #expect(s.library.name(e.exercise, entry: e) == "Grip Trainer")
+        // Correcting that workout later keeps the name and the muscles.
+        let w = s.workouts.first { $0.entries.contains { $0.exercise == own.id } }!
+        var a = ActiveWorkout(d: w.d, start: w.time, routineIds: [], name: "Workout", entries: w.entries)
+        a.backfill = Backfill(durationMin: 30, replaceId: w.id)
+        for i in a.entries.indices { a.entries[i].sets[0].done = true }
+        let kept = s.finish(a).workout.entries.first { $0.exercise == own.id }!
+        #expect(s.library.name(own.id, entry: kept) == "Grip Trainer"); #expect(kept.muscleSnapshot == e.muscleSnapshot && kept.muscleSnapshot != nil)
+    }
+    @Test func theLibraryFollowsTheEquipmentAnswers() {
+        var p = Profile(); p.choose(place: "Home"); p.equipment = ["dumbbell"]
+        var s = AppState(); let bench = s.library["0025"]!
+        s.applyEquipment(p); #expect(s.equipFilterOn && !s.available(bench))
+        s.equipFilterOn = false; s.applyEquipment(p); #expect(!s.equipFilterOn, "the same answers do not undo the person's choice")
+        p.choose(place: "Gym"); s.applyEquipment(p); #expect(!s.equipFilterOn && s.available(bench))
+        p.choose(place: "Outdoors"); s.applyEquipment(p); #expect(s.equipFilterOn && !s.available(bench))
+        var skipped = AppState(); skipped.applyEquipment(Profile()); #expect(!skipped.equipFilterOn, "nothing answered, nothing hidden")
     }
     @Test func similarExercisesTrainTheSameMuscle() {
         var s = AppState(); let lib = s.library
@@ -59,7 +75,8 @@ struct ImportTests {
             let list = lib.similar(to: id, in: s)
             #expect(list.count > 3); #expect(list.allSatisfy { e in lib[id]!.primaryMuscles.contains { e.muscles[$0] == 1 } })
         }
-        s.applyEquipment(["dumbbell"])
+        var home = Profile(); home.choose(place: "Home"); home.equipment = ["dumbbell"]
+        s.applyEquipment(home); #expect(s.equipFilterOn)
         #expect(lib.similar(to: "0025", in: s).allSatisfy { s.available($0) }); #expect(!lib.similar(to: "0025", in: s).isEmpty)
     }
     @Test func starterPlansUseRealExercises() {

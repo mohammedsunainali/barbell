@@ -196,7 +196,7 @@ public struct Coach {
         if active != nil { return CoachReply("A workout is running. Finish or discard it first.") }
         guard h.kind == .planned, let r = h.routines.first else { return CoachReply("Nothing is planned for today, so there is nothing to move.", suggestions: starters) }
         guard h.routines.count == 1 else { return CoachReply("Today has more than one routine. Move them one at a time from the week on Home.") }
-        guard let day = (1...6).map({ today.adding($0) }).first(where: { state.routines(on: $0).isEmpty }) else {
+        guard let day = state.nextFreeDay(after: today) else {
             return CoachReply("Every day this week already has training. You can skip today, or change a day from the week on Home.", suggestions: ["Skip today"])
         }
         let n = day.number - today.number, name = n == 1 ? "tomorrow" : Day.names[day.weekday]

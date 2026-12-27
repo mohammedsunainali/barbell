@@ -75,6 +75,8 @@ public extension AppState {
         }
         return (week[day.weekday] ?? []).compactMap { routine($0) }
     }
+    /// The first of the next six days without training, so moving a workout never replaces another one.
+    func nextFreeDay(after day: Day) -> Day? { (1...6).map { day.adding($0) }.first { routines(on: $0).isEmpty } }
     func nextTraining(after day: Day) -> (day: Day, routines: [Routine])? {
         for i in 1...7 {
             let d = day.adding(i), list = routines(on: d)

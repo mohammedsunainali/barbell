@@ -98,6 +98,10 @@ import Testing
         #expect(a.active?.entries[0].sets[0].done == false && a.active?.entries[0].sets[0].w == 30)
     }
 
+    @Test func theRestAlertFollowsTheSoundSwitch() {
+        #expect(RestAlerts.restContent(next: "Squat", sound: true).sound != nil)
+        #expect(RestAlerts.restContent(next: "Squat", sound: false).sound == nil)
+    }
     @Test func licencesShipWithTheirFullText() {
         let text = LegalPage.licences.items.map { $0.1 }.joined()
         #expect(text.contains("Permission is hereby granted, free of charge")); #expect(text.contains("THE SOFTWARE IS PROVIDED")); #expect(text.contains("SIL OPEN FONT LICENSE Version 1.1"))

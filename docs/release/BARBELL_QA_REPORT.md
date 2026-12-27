@@ -4,8 +4,8 @@
 
 | Suite | Result |
 |---|---|
-| Training engine and coach (Swift) | 63 of 63 |
-| App storage and migration | 11 of 11 |
+| Training engine and coach (Swift) | 68 of 68 |
+| App storage and migration | 12 of 12 |
 | Web app | 1,715 of 1,715, and it builds |
 | Server | 200 of 200 |
 | MCP | 58 of 58 |
@@ -43,6 +43,17 @@ These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen s
 | On the 17 Pro Max simulator, tests wait 60 s at a time after typing a weight | Tooling only. No animation of the app was running and CPU use was 0.1% |
 | The first start after an install could lose the tests' launch options, so a test met an empty app | Tooling only. The tests now make one start first; passed twice on a fresh install |
 | On an opened iPhone Duo, XCTest cannot scroll a list | Tooling only. Three tests (units, reset, about links) fail there for that reason. The same three were checked by hand on the Duo and work; they pass on the 17 Pro Max |
+
+## Fixed after build 1.0 (2)
+Found in code review of pull request 13. Build 2 still has these; the next build will not.
+
+- A workout recovered from its earlier copy was gone after a second start without changes.
+- The effort rating on a one-sided set was erased when a side was ticked or edited.
+- The equipment answers were saved but not switched on, so the library still showed everything.
+- Saturday as the first day of the week became Monday after a restart.
+- "Move to tomorrow" replaced the workout already planned there. It now offers the next free day.
+- Editing an old workout lost the name and muscles of an exercise deleted since.
+- The alert when a rest ends played a sound with Sounds off.
 
 ## Not tested
 A full workout, launch time and battery on a physical iPhone (the app was only installed and opened on an iPhone 14, iOS 27.2.1), iOS 18, a person using VoiceOver, the TestFlight build.

@@ -93,6 +93,16 @@ public extension WorkoutSet {
         change(&both[side]); sides = both; self = synced()
     }
 
+    /// How hard the set was, on one scale at a time. For a one-sided row the rating belongs to both sides.
+    mutating func rate(_ scale: EffortScale, _ value: Double?) {
+        let rir = scale == .rir ? value : nil, rpe = scale == .rpe ? value : nil
+        if var both = sides {
+            for side in Side.allCases { both[side].rir = rir; both[side].rpe = rpe }
+            sides = both; self = synced(); return
+        }
+        self.rir = rir; self.rpe = rpe
+    }
+
     /// Adds a lighter drop straight after the set (both sides for a one-sided row).
     mutating func addDrop(pct: Double? = nil) {
         func grow(_ s: inout LimbSet) {

@@ -13,13 +13,16 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
     func isUndecided() async -> Bool { await center.notificationSettings().authorizationStatus == .notDetermined }
     func ask() async -> Bool { (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false }
 
-    func scheduleRest(_ r: RestTimer, next: String?) {
+    func scheduleRest(_ r: RestTimer, next: String?, sound: Bool) {
         let left = r.endsAt.timeIntervalSinceNow
         guard left > 1 else { cancelRest(); return }
+        center.add(UNNotificationRequest(identifier: Self.rest, content: Self.restContent(next: next, sound: sound), trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
+    }
+    static func restContent(next: String?, sound: Bool) -> UNNotificationContent {
         let c = UNMutableNotificationContent()
         c.title = "Rest is over"; c.body = next.map { "Next: \($0)" } ?? "Time for your next set."
-        c.sound = .default; c.interruptionLevel = .timeSensitive; c.threadIdentifier = Self.rest
-        center.add(UNNotificationRequest(identifier: Self.rest, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
+        c.sound = sound ? .default : nil; c.interruptionLevel = .timeSensitive; c.threadIdentifier = rest
+        return c
     }
     func cancelRest() {
         center.removePendingNotificationRequests(withIdentifiers: [Self.rest]); center.removeDeliveredNotifications(withIdentifiers: [Self.rest])
