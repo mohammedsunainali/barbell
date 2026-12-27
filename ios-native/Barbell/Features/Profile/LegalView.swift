@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// Written from what this app does, so it can only claim what the code does. It names no company, no
-/// contact and no effective date: those are the owner's to supply and approve before release.
+/// The licence asks for the source to be offered with the app, and the same place answers questions.
+enum Links {
+    static let source = URL(string: "https://github.com/mohammedsunainali/barbell")!
+    static let help = URL(string: "https://github.com/mohammedsunainali/barbell/issues")!
+}
+/// Written from what this app does, so it can only claim what the code does. `docs/PRIVACY.md` carries the same words.
 enum LegalPage: String, CaseIterable, Identifiable, Hashable {
     case privacy, terms, licences
     var id: String { rawValue }
     var title: LocalizedStringKey { switch self { case .privacy: "Privacy"; case .terms: "Terms"; case .licences: "Licences" } }
     /// Both licences ask for their full text to travel with the app.
     private static func file(_ name: String) -> String { Bundle.main.url(forResource: name, withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
-    var isDraft: Bool { self != .licences }
     var items: [(String, String)] {
         switch self {
         case .privacy: [
@@ -18,13 +21,14 @@ enum LegalPage: String, CaseIterable, Identifiable, Hashable {
             ("iPhone backups", "If you back up your iPhone with iCloud or a computer, that backup can include BARBELL’s data, like other apps. Apple’s terms apply to it."),
             ("Notifications", "Rest alerts and training-day reminders are created on the phone. BARBELL asks before sending any."),
             ("Deleting your data", "Profile, then Reset everything, erases the data BARBELL keeps on this iPhone, including its recovery copies. Files you exported stay where you put them. Deleting the app also deletes its data."),
+            ("Questions", "Profile, then Help and feedback, opens the project’s public page in your browser. What you write there is public, so leave out personal details."),
         ]
         case .terms: [
             ("What BARBELL is", "A tool for planning and logging your own training. Plans come from fixed rules applied to your answers. The coach suggests; you decide."),
             ("Not medical advice", "BARBELL does not know your health. Ask a doctor or a qualified trainer before starting if you are injured, pregnant, unwell or unsure. Stop if something hurts."),
             ("Your choices", "You decide which exercises to do and how much to lift. No result is promised."),
             ("Your data", "It is yours and it lives on this iPhone. If you lose the phone without a backup, it cannot be recovered. Export a backup from time to time."),
-            ("Open source", "BARBELL is free software under the GNU AGPL v3, provided as is and without warranty."),
+            ("Open source", "BARBELL is free software under the GNU AGPL v3, provided as is and without warranty. Profile, then Source code, shows how it is made."),
         ]
         case .licences: [
             ("BARBELL", "Based on openGym by Duarte Santos. GNU Affero General Public License v3 or later, with an app store exception."),
@@ -42,7 +46,6 @@ struct LegalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                if page.isDraft { Text("Draft. Not yet approved for release.").style(.callout, Palette.yellow) }
                 ForEach(page.items, id: \.0) { h, t in VStack(alignment: .leading, spacing: Space.xs) { Text(h).style(.headline).accessibilityAddTraits(.isHeader); Text(t).style(.body, Palette.secondary) } }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(Space.page).column()

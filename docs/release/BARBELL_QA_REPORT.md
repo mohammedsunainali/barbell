@@ -42,6 +42,7 @@ These are the fixed rules alone. With Apple's on-device model, 34 of 35 unseen s
 | Xcode sometimes reports "test runner hung before establishing connection" when runs follow each other closely | Tooling only. No test had started. A rerun passes |
 | On the 17 Pro Max simulator, tests wait 60 s at a time after typing a weight | Tooling only. No animation of the app was running and CPU use was 0.1% |
 | The first start after an install could lose the tests' launch options, so a test met an empty app | Tooling only. The tests now make one start first; passed twice on a fresh install |
+| On an opened iPhone Duo, XCTest cannot scroll a list | Tooling only. Three tests (units, reset, about links) fail there for that reason. The same three were checked by hand on the Duo and work; they pass on the 17 Pro Max |
 
 ## Not tested
 A full workout, launch time and battery on a physical iPhone (the app was only installed and opened on an iPhone 14, iOS 27.2.1), iOS 18, a person using VoiceOver, the TestFlight build.

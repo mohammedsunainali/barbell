@@ -27,6 +27,8 @@ struct ProfileView: View {
                 DataSettings().listRowBackground(Palette.surface)
                 Section("About") {
                     ForEach(LegalPage.allCases) { p in NavigationLink(value: Route.legal(p)) { Text(p.title) } }
+                    Link("Help and feedback", destination: Links.help).foregroundStyle(Palette.text).accessibilityIdentifier("help")
+                    Link("Source code", destination: Links.source).foregroundStyle(Palette.text).accessibilityIdentifier("source")
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 }
                 .listRowBackground(Palette.surface)

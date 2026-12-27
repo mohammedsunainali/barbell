@@ -5,9 +5,9 @@
 | A. Product complete | **PASS**, with the listed differences | `BARBELL_V1_PRODUCT_SPEC.md` |
 | B. Quality | **PARTIAL** | Simulators pass; no physical iPhone |
 | C. Design and accessibility | **PARTIAL** | Audits pass; no VoiceOver session by a person |
-| D. Security and privacy | **PASS** for the code | Legal texts are drafts |
+| D. Security and privacy | **PASS** for the code | The owner still has to approve the legal texts |
 | E. Legal and licences | **BLOCKED** | Three questions in the licence audit |
-| F. Build and distribution | **PARTIAL** | On TestFlight, no testers yet; not submitted for review |
+| F. Build and distribution | **PARTIAL** | 1.0 (2) is attached to the App Store version; not submitted for review |
 
 ## Owner
 - [x] Bundle identifier: `com.mohammedsunainali.barbell`. People coming from the Capacitor app move their data with a backup file.
@@ -22,5 +22,17 @@
 - [ ] One session with VoiceOver
 
 ## Then
-- [ ] Remove the draft labels, add a link to the source
-- [ ] Merge, tag, signed archive, TestFlight, App Review
+- [x] Remove the draft labels, add a link to the source
+- [x] Signed archive 1.0 (2), uploaded and attached to version 1.0
+- [ ] Publish the source and `docs/PRIVACY.md`, then merge and tag
+
+## App Store Connect
+- [x] Header, search results image, 8 iPhone and 5 iPhone Duo screenshots
+- [x] Name, subtitle, category, promotional text, description, keywords, support address, review notes
+- [x] Age rating 9+ (health and wellness topics). Free. 174 countries, not China mainland, which asks for extra filings. Manual release
+- [x] Privacy answer saved: Data Not Collected
+- [ ] Privacy policy address, then publish the privacy answer
+- [ ] Copyright holder, App Review contact (name, phone, email)
+- [ ] Content rights and regulated medical device declarations
+- [ ] Check the trader details shown to people in the EU
+- [ ] Submit for review
