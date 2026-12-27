@@ -1,6 +1,6 @@
 # BARBELL privacy policy
 
-For the BARBELL — Workout Tracker app on iPhone.
+For the BARBELL app on iPhone.
 
 **In short: BARBELL collects nothing. Your training stays on your iPhone.**
 

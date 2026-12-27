@@ -1,5 +1,7 @@
 # BARBELL iOS V1 implementation record
 
+> Historical record of the Capacitor iOS shell. The native SwiftUI app in `ios-native/` replaced it for the App Store; see [the handoff](release/BARBELL_FINAL_HANDOFF.md).
+
 Baseline: `17d644188b57361e544b697fb3904440ed318aeb` (`main`, PR #7 merged).
 Working branch: `feature/ios-barbell-v1`. The supplied Downloads/barbell-main is an
 archive without Git history; implementation uses a fresh authenticated GitHub clone.

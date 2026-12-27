@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in openGym is broken or not working as expected
+description: Something in Barbell is broken or not working as expected
 labels: ["bug"]
 body:
   - type: textarea
@@ -32,8 +32,9 @@ body:
   - type: dropdown
     id: setup
     attributes:
-      label: How are you running openGym?
+      label: How are you using Barbell?
       options:
+        - iPhone app
         - Self-hosted (docker compose)
         - Frontend dev server (npm run dev)
         - Other / not sure
@@ -43,8 +44,8 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Browser & OS
-      placeholder: e.g. Safari 17 on iOS 18, Chrome 126 on Android
+      label: Device, system and browser
+      placeholder: e.g. iPhone 17 with iOS 26.5, or Chrome 126 on Android
     validations:
       required: true
 
@@ -54,7 +55,7 @@ body:
       label: Is this about login / passkeys?
       description: >
         Most login issues are an `RP_ID`/`ORIGIN` mismatch — check your `.env` against the
-        domain you're accessing openGym from before reporting. See the
+        domain you're accessing Barbell from before reporting. See the
         [self-hosting guide](../../docs/SELF_HOSTING.md).
       options:
         - label: Yes, this is a login/passkey issue and I've already checked RP_ID/ORIGIN

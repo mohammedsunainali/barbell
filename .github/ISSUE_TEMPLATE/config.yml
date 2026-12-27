@@ -1,14 +1,11 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: Question or self-hosting help
-    url: https://github.com/DuarteSantos8/openGym/discussions/categories/q-a
-    about: Login/passkey trouble, reverse proxies, Docker, "how do I…" — ask in Q&A, not in an issue.
-  - name: Idea or feature request to talk through
-    url: https://github.com/DuarteSantos8/openGym/discussions/categories/ideas
-    about: Not sure it belongs in the app yet? Float it in Ideas first — issues are for agreed work.
-  - name: Show your setup
-    url: https://github.com/DuarteSantos8/openGym/discussions/categories/show-and-tell
-    about: Running openGym somewhere interesting, or built something on top of it? Show it off.
+  - name: Privacy policy
+    url: https://github.com/mohammedsunainali/barbell/blob/main/docs/PRIVACY.md
+    about: What the iPhone app stores and what leaves the phone.
   - name: Contributing guide
-    url: https://github.com/DuarteSantos8/openGym/blob/main/CONTRIBUTING.md
-    about: Project layout, dev setup and guidelines before you open a PR.
+    url: https://github.com/mohammedsunainali/barbell/blob/main/CONTRIBUTING.md
+    about: Project layout, dev setup and guidelines before you open a pull request.
+  - name: The original openGym project
+    url: https://github.com/DuarteSantos8/openGym
+    about: Barbell is based on openGym. For problems with openGym itself, its releases or images, ask there.

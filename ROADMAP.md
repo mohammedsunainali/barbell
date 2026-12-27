@@ -1,9 +1,13 @@
 # Roadmap
 
-## BARBELL launch roadmap (planned; not yet shipped)
+## BARBELL launch roadmap
+
+The native iPhone app 1.0 (3) is waiting for App Review. What is left before its release is in the [release checklist](docs/release/BARBELL_RELEASE_CHECKLIST.md).
+
+Planned for the web app and Android, not yet shipped:
 
 1. Complete the consumer-facing visual migration and verify the workout, Coach, local and paired-server journeys.
-2. Audit native signing identities, existing update URLs and store release status before distributing Barbell builds.
+2. Audit signing identities and existing update URLs before distributing Barbell builds for Android.
 3. Verify exercise-media usage rights before any Barbell marketing or store listing includes that media.
 4. Publish a Barbell website and signed builds only after CI, device testing, accessibility and distribution review.
 

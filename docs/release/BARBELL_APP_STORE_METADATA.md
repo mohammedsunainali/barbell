@@ -2,7 +2,8 @@
 
 **Name:** BARBELL: Free Workout Tracker
 **Subtitle:** Plan, lift and track progress
-**Category:** Health & Fitness
+**Categories:** Health & Fitness, then Games (Action)
+**Copyright:** 2026 Mohammed Sunain Ali
 
 **Promotional text**
 

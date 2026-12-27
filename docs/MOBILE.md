@@ -1,5 +1,6 @@
 # Building the mobile app (iOS / Android)
 
+> **Looking for the iPhone app?** The app sent to the App Store is the native SwiftUI one in `ios-native/`. This guide covers the older Capacitor shells of the web app.
 
 > **Barbell source note:** This guide describes inherited openGym behavior and may include upstream release URLs or compatibility identifiers. For Barbell self-hosting, build this repository from source using [Quick Start — Self-Host Barbell](../README.md#quick-start--self-host-barbell). Existing upstream APKs and images are not Barbell releases. Preserve the [media notice](../NOTICE.md).
 
@@ -57,7 +58,7 @@ or Settings → **"Connect to my server"** later) to finish. Notes:
 - **Android:** Android Studio (bundles the SDK). Java 21 for Gradle.
 - **iOS:** a Mac with Xcode 15+ and CocoaPods (`brew install cocoapods`). A free Apple ID
   is enough to run the app on your own iPhone (see below); paid membership is only needed
-  for App Store distribution, which is not configured for this Barbell branch.
+  for App Store distribution, which is not configured for this shell.
 
 ## Build & run
 
@@ -178,4 +179,4 @@ membership, the distribution certificate and profile as protected file variables
 
 ## Barbell iOS handoff
 
-See [iOS V1 implementation](IOS_V1_IMPLEMENTATION.md) and [TestFlight handoff](IOS_TESTFLIGHT_HANDOFF.md) for this branch’s actual verification and open gates.
+The Capacitor iOS shell: [iOS V1 implementation](IOS_V1_IMPLEMENTATION.md). The native iPhone app: [handoff](release/BARBELL_FINAL_HANDOFF.md) and [release checklist](release/BARBELL_RELEASE_CHECKLIST.md).
